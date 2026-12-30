@@ -39,3 +39,11 @@ Coexistence testing should match what the user actually runs; `latest` is not us
 
 ## D9 — Public repo, environment details kept out
 Real IPs, container names, pool names, tokens live in git-ignored `local/`.
+
+## D10 — The plugin neither requires nor sets `extended_filenames` / `use_season_episode_nums_in_filenames`
+Destination names are built from Show/Airing metadata with the plugin's own sanitizer, so the
+original flat filename is irrelevant. Those core properties only cosmetically rename files that
+stay in the recording folder (still suffixed `-<airingID>-<seg>`), and `extended_filenames`
+changes `createValidFilename` globally (thumbnail/EPG asset names, every future recording).
+A plugin must not silently flip global core behaviour. Users may still set them by hand for nicer
+flat names; the plugin treats them as unrelated.

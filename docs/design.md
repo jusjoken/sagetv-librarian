@@ -18,7 +18,9 @@ Trigger: `RecordingCompleted` plugin event, plus a startup sweep and a manual "p
    - TV without S/E: `<root>/Show Title/Season <year>/Show Title - YYYY-MM-DD - Episode Title.ext`
      (original air date; fall back to record date)
    - Movie: `<root>/Title (Year)/Title (Year).ext`
-   - Filenames pass through SageTV's `createValidFilename` rules plus Emby/Plex illegal-char handling.
+   - Names are built from Show/Airing metadata with the plugin's own sanitizer (Emby/Plex/Windows
+     illegal characters). The plugin does not read or depend on SageTV's original filename or the
+     `extended_filenames` / `use_season_episode_nums_in_filenames` properties (decisions.md D10).
 3. **Safe move**
    - Same filesystem: hard link to the final name.
    - Otherwise: copy to `.<name>.partial` (hidden, unknown extension → ignored by Emby/Plex), fsync,

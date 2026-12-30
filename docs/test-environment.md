@@ -61,7 +61,8 @@ chown -R nobody:users $D && chmod -R u+rwX,g+rwX $D
    PUID/PGID as live. Start once, stop, edit `appdata/sagetv-test/server/Sage.properties`:
    - `network_encoder_discovery=false`  ← prevents discovering live OpenDCT/network tuners
    - remove every `mmc/encoders/...` line (relevant if a live config was cloned)
-   - `extended_filenames=true`, `use_season_episode_nums_in_filenames=true`
+   (Do **not** set `extended_filenames` / `use_season_episode_nums_in_filenames`; the plugin does
+   not depend on SageTV's flat filenames — see decisions.md D10.)
    Start. Guide data: Schedules Direct plugin with the existing account (multiple servers are
    allowed) **or** restore a live `Wiz.bin` + `Sage.properties` backup, then apply the edits above.
    Recording dir `/var/tv`; import dirs `/var/media/TV`, `/var/media/Movies`.
