@@ -1,0 +1,41 @@
+# Decisions
+
+Short ADR-style log. Newest last.
+
+## D1 — Do not pursue "SageTV as a recording device for Emby/Plex"
+Emby 4.7.0.32+ has no backend plugin interface (`ILiveTvService` removed); only `ITunerHost`,
+where Emby does the recording. Plex has no DVR plugin API at all. Both would invert the goal
+(SageTV schedules/records). Jellyfin would be possible but is not a target. **Dropped.**
+
+## D2 — Do not build a symlink/hardlink mirror tree
+Prior tools (`jdeath/SageToEmby`, `ai7/sagetv-for-plexmediacenter`, Phoenix Plex channel) used
+mirrors or channels; users reported fragility (orphans, broken links, duplicate names) and none
+are maintained. **Dropped** in favour of relocating the real file.
+
+## D3 — Do not change SageTV core naming
+Writing the hierarchy at record time would touch segment naming, the non-recursive recovery
+scan and would expose in-progress files to Emby/Plex. **Plugin only.**
+
+## D4 — Single mechanism; no separate "hand-off" mode
+A "hand-off" mode (new MediaFile + new Airing, as auto-convert does) only adds the archive bit,
+which Mode M can set via `MoveFileToLibrary`. Everything else it does is re-creating what keeping
+the original MediaFile preserves for free. Hand-off logic survives only as the failure fallback.
+
+## D5 — Archive flag defaults to off for all rules (movies included)
+Relocation must not silently override per-favorite keep-at-most / auto-delete settings;
+relocated files are already safe from disk-pressure deletion. Archive is an explicit per-rule override.
+
+## D6 — Test stack: isolated docker containers on Unraid, bridge networking
+Live SageTV/Emby/Plex run host-mode on the same box; test containers use bridge with remapped
+ports and their own share. Bridge (not br0) because br0 containers cannot reach the host IP by
+default, which would break plugin → Emby/Plex notifications.
+
+## D7 — Fake tuner instead of sharing real tuners
+A small network-encoder emulator records ffmpeg `testsrc` TS streams so every scheduled favorite
+"records" without touching live tuners or OpenDCT.
+
+## D8 — Pin the test Emby to the live Emby version
+Coexistence testing should match what the user actually runs; `latest` is not used.
+
+## D9 — Public repo, environment details kept out
+Real IPs, container names, pool names, tokens live in git-ignored `local/`.

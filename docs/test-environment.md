@@ -1,0 +1,97 @@
+# Test environment (Unraid docker)
+
+Generic version. Concrete IPs/ports/pools for the author's box are in git-ignored `local/`.
+
+## Principles
+- Live SageTV, Emby and Plex (host networking) are never touched.
+- Test containers: **bridge** networking, remapped host ports, own appdata, own share.
+  They never mount the live media or live SageTV appdata paths.
+- Different in-container paths per container on purpose — they exercise the path-mapping table.
+
+## Containers
+| Container | Image | Host ports | Mounts |
+|---|---|---|---|
+| `sagetv-test` | `sagetvopen/sagetv-server-java11` | web 8180→8080, server 42124→42024, 7918→7818 | `<share>/appdata/sagetv-test`→`/opt/sagetv`; `<share>/recordings`→`/var/tv`; `<share>/media`→`/var/media` |
+| `emby-test` | `linuxserver/emby:<same tag as live>` | 8196→8096 | `<share>/appdata/emby-test`→`/config`; `<share>/media/TV`→`/data/tvshows`; `<share>/media/Movies`→`/data/movies` |
+| `plex-test` | `linuxserver/plex` | 33400→32400 (avoid 32401: live Plex binds it on localhost; don't map 1900/32410-14/32469) | `<share>/appdata/plex-test`→`/config`; `<share>/media/TV`→`/tv`; `<share>/media/Movies`→`/movies`; `VERSION=docker`, `PLEX_CLAIM` |
+| `sagetest-tuner` | built from `tools/fake-tuner` | 9000 | `<share>/recordings`→`/var/tv` (same path as sagetv-test) |
+
+## Share layout
+```
+<share>/                      new share, pool-only, excluded from backups/mover
+  appdata/{sagetv-test,emby-test,plex-test,tuner}
+  recordings/                 SageTV test recording dir            (/var/tv)
+  media/TV/                   destination + Emby/Plex library + SageTV import dir
+  media/Movies/
+  legacy/                     SageTV-style flat/.properties media for "adopt existing" tests
+  tuner/clips/                optional canned TS clips
+```
+Phase B: point `/var/tv` (both sagetv-test and the tuner) at a path on a **different** pool/disk
+to exercise the cross-filesystem copy path instead of hard links. Verify hard-link support once
+with `ln` inside the share.
+
+## Seeding test media
+Source: the author's `TestMedia` backup (5-second fake `.m4v` files with `.properties`, `.nfo`, art;
+heavily duplicated across subfolders). Choose, don't hash-dedupe:
+
+| Source subfolder | Use | Destination |
+|---|---|---|
+| `KodiReady/TV/aTV`, `KodiReady/TV/bTV`, `KodiReady/bTV/The Office (US) (2005)` | baseline TV library (Emby/Plex layout + nfo) | `media/TV/` |
+| `KodiReady/Movies/aMovies` (+ `aKids`, `Christmas`) | baseline movie library | `media/Movies/` |
+| `TV/`, `Movies/` (SageTV `.properties`, non-standard names) | legacy adoption tests | `legacy/` |
+| `MediaTest1/2/3`, `MediaTestTVsomeWatched`, `Originals`, `Temp`, `KodiReady/Music` | duplicates / out of scope | skip |
+
+Exclude `*.playon` and `.deletedByTMM/`. Baseline shows overlap with likely favorites so new
+recordings land in **existing** show folders.
+
+```bash
+S=<TestMedia path>; D=/mnt/user/<share>
+mkdir -p $D/{appdata/{sagetv-test,emby-test,plex-test,tuner},recordings,media/TV,media/Movies,legacy,tuner/clips}
+EX='--exclude=*.playon --exclude=.deletedByTMM/'
+rsync -a $EX "$S/KodiReady/TV/aTV/" "$S/KodiReady/TV/bTV/" "$D/media/TV/"
+rsync -a $EX "$S/KodiReady/bTV/The Office (US) (2005)" "$D/media/TV/"
+rsync -a $EX "$S/KodiReady/Movies/aMovies/" "$D/media/Movies/"
+rsync -a $EX "$S/TV/" "$D/legacy/TV/" ; rsync -a $EX "$S/Movies/" "$D/legacy/Movies/"
+chown -R nobody:users $D && chmod -R u+rwX,g+rwX $D
+```
+
+## Bring-up
+1. Create the share (pool-only). Seed media.
+2. `sagetv-test` from an existing SageTV docker template: rename, Bridge, ports, mounts, same
+   PUID/PGID as live. Start once, stop, edit `appdata/sagetv-test/server/Sage.properties`:
+   - `network_encoder_discovery=false`  ← prevents discovering live OpenDCT/network tuners
+   - remove every `mmc/encoders/...` line (relevant if a live config was cloned)
+   - `extended_filenames=true`, `use_season_episode_nums_in_filenames=true`
+   Start. Guide data: Schedules Direct plugin with the existing account (multiple servers are
+   allowed) **or** restore a live `Wiz.bin` + `Sage.properties` backup, then apply the edits above.
+   Recording dir `/var/tv`; import dirs `/var/media/TV`, `/var/media/Movies`.
+3. `emby-test`: pinned tag; libraries TV→`/data/tvshows`, Movies→`/data/movies`; NFO reader on;
+   real-time monitoring on; API key for the plugin; deletion enabled for a test user.
+4. `plex-test`: claim token (expires in 4 min); libraries `/tv`, `/movies`; "Plex NFO" agents or
+   defaults per test case; capture `X-Plex-Token`.
+5. Isolation check: nothing live sees the test share; test Emby/Plex show the seeded libraries;
+   a file dropped into `recordings/` is invisible to them.
+6. Fake tuner (`tools/fake-tuner`): network-encoder emulator; on `START` runs
+   `ffmpeg -re -f lavfi -i testsrc=size=160x90:rate=10 -f lavfi -i sine -c:v mpeg2video -b:v 150k -c:a mp2 -f mpegts <file>`
+   until `STOP`, so the file grows (SageTV polls `GET_FILE_SIZE`) and is valid TS. Two simulated
+   tuners; `--fail-after N` to force a mid-recording stop (multi-segment). Register in SageTV setup
+   as network encoders at `<host-ip>:9000`, assign the guide lineup; any channel tunes OK.
+7. Plugin deploy loop: build against `appdata/sagetv-test/server/Sage.jar`; copy the JAR to
+   `server/JARs/` and a `SageTVPluginsDev.xml` manifest to `server/`; `docker restart sagetv-test`;
+   tail `server/sagetv_0.txt`.
+
+## Test matrix
+| # | Scenario | Expect |
+|---|---|---|
+| 1 | Favorite episode with S/E | in `media/TV/Show/Season NN/`; still a SageTV recording; visible in Emby+Plex after notify |
+| 2 | Episode without S/E | date-based name; matched or shown via NFO |
+| 3 | Movie | `media/Movies/Title (Year)/` |
+| 4 | Favorite keep-at-most 2 | oldest relocated file deleted by SageTV; Emby/Plex drop it after notify |
+| 5 | Watched in SageTV before move | state intact after move |
+| 6 | Delete from Emby / from Plex | SageTV removes DB entry at next scan; no orphan |
+| 7 | Same-FS vs cross-FS (phase B) | hard link vs copy; no partial files visible to Emby/Plex |
+| 8 | Restart mid-move / destination full | queue resumes; source never deleted before DB update |
+| 9 | Multi-segment recording | chosen policy applied |
+| 10 | Rule with archive on | `IsLibraryFile` true; keep-at-most no longer applies |
+| 11 | Path mapping | notifications use Emby-side and Plex-side paths |
+| 12 | Legacy adoption (phase 3) | `legacy/` files relocated without losing metadata |

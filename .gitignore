@@ -1,0 +1,22 @@
+# Environment-specific notes (LAN IPs, container names, tokens) — never committed
+local/
+
+# Java / Gradle / Maven
+plugin/build/
+plugin/.gradle/
+plugin/target/
+plugin/out/
+*.class
+*.jar
+!plugin/lib/README.md
+
+# Python (fake tuner)
+__pycache__/
+*.pyc
+.venv/
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
