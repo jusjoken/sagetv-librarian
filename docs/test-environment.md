@@ -58,7 +58,9 @@ chown -R nobody:users $D && chmod -R u+rwX,g+rwX $D
 ## Bring-up
 1. Create the share (pool-only). Seed media.
 2. `sagetv-test` from an existing SageTV docker template: rename, Bridge, ports, mounts, same
-   PUID/PGID as live. Start once, stop, edit `appdata/sagetv-test/server/Sage.properties`:
+   PUID/PGID as live. Start once, **stop the container**, then edit
+   `appdata/sagetv-test/server/Sage.properties` (SageTV rewrites the file on exit, so edits made
+   while it is running are lost — manual App. A):
    - `network_encoder_discovery=false`  ← prevents discovering live OpenDCT/network tuners
    - remove every `mmc/encoders/...` line (relevant if a live config was cloned)
    (Do **not** set `extended_filenames` / `use_season_episode_nums_in_filenames`; the plugin does
@@ -96,3 +98,5 @@ chown -R nobody:users $D && chmod -R u+rwX,g+rwX $D
 | 10 | Rule with archive on | `IsLibraryFile` true; keep-at-most no longer applies |
 | 11 | Path mapping | notifications use Emby-side and Plex-side paths |
 | 12 | Legacy adoption (phase 3) | `legacy/` files relocated without losing metadata |
+| 13 | Library rescan after relocation, with the Video Browser option "recorded files in import dirs = recordings" set each way | no duplicate imported-video entry; the file stays owned by the relocated MediaFile |
+| 14 | Rule archive on → off | already-archived files stay archived; un-archiving one by hand makes it a Manual Recording (keep-at-most not restored) |

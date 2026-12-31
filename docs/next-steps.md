@@ -14,7 +14,7 @@
 - [ ] `plugin/`: Gradle project against `Sage.jar`; manifest (`SageTVPluginsDev.xml`) with id `librarian`
 - [ ] Event listener → rules → path builder → safe move → `videoDirectory` + `setFiles()` → notify
 - [ ] Persisted job queue; config via plugin properties (rules table, path mappings, Emby API key, Plex token)
-- [ ] Run test matrix rows 1–8, 10, 11
+- [ ] Run test matrix rows 1–8, 10, 11, 13, 14
 
 ## Phase 3
 - [ ] Multi-segment policy; sidecar/comskip ordering; "adopt existing" pass (row 12)

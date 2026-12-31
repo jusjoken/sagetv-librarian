@@ -55,6 +55,11 @@ After relocation nothing but those rules (or a manual delete) can remove the fil
 disk-pressure deletion is per recording folder and the file no longer belongs to one.
 `archive` is an explicit per-rule override that additionally exempts the file from keep-at-most.
 
+Caveat (manual p. 49): when a recording is *un*-archived SageTV marks it as a Manual Recording,
+which is never auto-deleted. So turning a rule's `archive` flag on and later off does **not**
+restore keep-at-most / auto-delete for files already archived; Librarian never un-archives on the
+user's behalf, and the rule editor should warn that `archive` is effectively one-way per file.
+
 ## Rules — suggested defaults
 
 | Order | Matcher | Destination | archive |
@@ -69,7 +74,12 @@ disk-pressure deletion is per recording folder and the file no longer belongs to
 - **Comskip Monitor / SJQ** → configurable delay or wait-for-`.edl`; move sidecars; expose a
   "process now" API so SJQ users can sequence it explicitly.
 - **Media roots that are also SageTV import directories** (typical) → the relocated path is already
-  in the DB, so the import scan treats it as accounted; no duplicates.
+  in the DB, so the import scan treats it as accounted; no duplicates. Must hold under both values
+  of the Video Browser option "recorded files found in import directories are recordings / imported
+  videos" (manual p. 97, the UI for `checkForTVFileConversion`) — test-matrix row 13.
+- **`seeker/use_errant_dir`** (manual App. A): recordings SageTV cannot reconcile go to an errant
+  subfolder or are imported as videos. Crash-mid-move recovery must finish or roll back before the
+  next recovery scan so a half-moved file is never classified as errant.
 - **Multi-segment recordings** → policy option: skip / move as `- pt1`, `- pt2` (Plex stacks, Emby
   does not for TV) / concatenate TS then relink.
 - **Deletes from Emby/Plex** → SageTV's lost-file handling removes the DB entry at the next scan.
