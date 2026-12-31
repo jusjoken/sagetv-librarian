@@ -19,7 +19,7 @@
 - [x] `plugin/`: Gradle project against `Sage.jar`; dev manifest + `deploy.sh` (installs via sagex API)
 - [x] Event listener → rules → path builder → safe move → `videoDirectory` + `setFiles()` → notify (v0.1.0; first real relocation 2026-12-31: two episodes + Phoenix sidecar, DB relinked, sources removed by core)
 - [x] Persisted job queue; config via plugin settings (toggles instead of a rules table for v0.1; path mappings, Emby key, Plex token)
-- [ ] Enter Emby API key / Plex token on the test server; confirm notifications (rows 1, 11)
+- [x] Emby API key / Plex token set on the test server; `POST /emby/Library/Media/Updated` → 204 and `/library/sections/1/refresh?path=` → 200; both servers indexed S03E16 at the mapped paths with correct S/E (rows 1, 11 pass). Neither indexed the 69-second partial (S03E17) — re-verify with a longer partial.
 - [ ] Confirm the event path (RecordingCompleted → queue → relocate) on the next completed recording
 - [ ] Run test matrix rows 1–8, 10, 11, 13, 14
 

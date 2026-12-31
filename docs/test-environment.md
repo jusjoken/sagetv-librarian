@@ -109,6 +109,8 @@ mmc/encoders/<id>/video_encoding_params=Great
   sidecar Librarian has to carry along, and a useful metadata source.
 - Live TV from the web client sends `BUFFER` to the encoder; the test encoder rejects it, leaving
   empty `<tuner>-0.mpgbuf` files. Harmless; encoder `BUFFER` support is a possible enhancement.
+- Neither Emby nor Plex noticed files appearing on the share by themselves (no inotify through
+  the FUSE/bind mount); the explicit notifications are required.
 - Hard links fail with EXDEV between two bind mounts of the same share (`/var/tv` and `/var/media`
   mounted separately), so the plugin falls back to copy. Mount one parent and point SageTV at
   subfolders if hard links are wanted.
@@ -157,7 +159,7 @@ mmc/encoders/<id>/video_encoding_params=Great
 | 8 | Restart mid-move / destination full | queue resumes; source never deleted before DB update |
 | 9 | Multi-segment recording | chosen policy applied |
 | 10 | Rule with archive on | `IsLibraryFile` true; keep-at-most no longer applies |
-| 11 | Path mapping | notifications use Emby-side and Plex-side paths |
+| 11 ✅ | Path mapping | notifications use Emby-side and Plex-side paths |
 | 12 | Legacy adoption (phase 3) | `legacy/` files relocated without losing metadata |
 | 13 | Library rescan after relocation, with the Video Browser option "recorded files in import dirs = recordings" set each way | no duplicate imported-video entry; the file stays owned by the relocated MediaFile |
 | 14 | Rule archive on → off | already-archived files stay archived; un-archiving one by hand makes it a Manual Recording (keep-at-most not restored) |
