@@ -19,6 +19,7 @@ No SageTV core changes. No symlink/hardlink mirror trees. One mechanism, a small
 |---|---|
 | [docs/design.md](docs/design.md) | The agreed design: mechanism, rules, coexistence, risks |
 | [docs/core-findings.md](docs/core-findings.md) | Verified facts from the SageTV source the design relies on |
+| [docs/manual-reference.md](docs/manual-reference.md) | Documented SageTV V7 behaviours (disk management, archive, keep-at-most, imports, network encoding) and what each implies for the plugin |
 | [docs/decisions.md](docs/decisions.md) | Why alternatives were dropped (Emby/Plex DVR backend, link mirrors, "hand-off" mode, archive default) |
 | [docs/test-environment.md](docs/test-environment.md) | Isolated Unraid docker test stack (SageTV + Emby + Plex + fake tuner) and test matrix |
 | [docs/next-steps.md](docs/next-steps.md) | Where to pick up |
