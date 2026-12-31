@@ -11,7 +11,7 @@
 - [x] Encoder container deployed (two ports 9000/9001, `--user 99:100`, recordings share at `/var/tv`)
 - [x] Register two fake tuners in `sagetv-test` (by properties) — detected on start
 - [x] Favorites record on the fake tuners: 30-min episode → 172 MB valid MPEG-TS (1800.6 s); STOP/START at the episode boundary works without `SWITCH`
-- [ ] Confirm `RecordingCompleted` fires (not logged by core; verify with the plugin's listener)
+- [x] `RecordingCompleted`/`RecordingStopped` both observed by the plugin listener
 - [ ] Confirm frozen-size (FAIL_AFTER) → SageTV halt detection → new segment
 - [x] Files stay flat in `/var/tv` (`Title-Episode-<airingID>-0.ts`), not mounted in emby-test/plex-test
 
@@ -20,7 +20,7 @@
 - [x] Event listener → rules → path builder → safe move → `videoDirectory` + `setFiles()` → notify (v0.1.0; first real relocation 2026-12-31: two episodes + Phoenix sidecar, DB relinked, sources removed by core)
 - [x] Persisted job queue; config via plugin settings (toggles instead of a rules table for v0.1; path mappings, Emby key, Plex token)
 - [x] Emby API key / Plex token set on the test server; `POST /emby/Library/Media/Updated` → 204 and `/library/sections/1/refresh?path=` → 200; both servers indexed S03E16 at the mapped paths with correct S/E (rows 1, 11 pass). Neither indexed the 69-second partial (S03E17) — re-verify with a longer partial.
-- [ ] Confirm the event path (RecordingCompleted → queue → relocate) on the next completed recording
+- [x] Event path confirmed 2026-12-31 14:30: recording ended → queued → relocated in 4 s → Emby 204 / Plex 200 → both show S03E18. v0.1.1: complete recordings act on `RecordingCompleted` (posted after metadata embedding); `RecordingStopped` only for partials with a 60 s grace
 - [ ] Run test matrix rows 1–8, 10, 11, 13, 14
 
 ## Phase 3

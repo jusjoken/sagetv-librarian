@@ -68,3 +68,10 @@ Checked against `google/sagetv` `master` (java/sage) on 2026-12-29/30. Line numb
 - Plex has no DVR backend API; only tuners (HDHomeRun or emulated). "Plex NFO" agents since
   PMS 1.43.1; legacy agents hidden from 1.43.0; `…/library/sections/{id}/refresh?path=` since 1.20.
 - Jellyfin still has `ILiveTvService` (recordings via `IChannel`), if a backend plugin is ever wanted.
+
+## Event ordering at end of recording (Seeker.endRecord, ~L2715-2755)
+`thisIsComplete()` → `RecordingStopped` posted (always, incl. partials) → if complete: file export
+plugins, `setAcquisitionTech`, **MPEG metadata embedding into the file**, then `RecordingCompleted`.
+Plugin events are delivered asynchronously on `PluginEventQueue`. Consequence for Librarian: act on
+`RecordingCompleted` for complete recordings (file is final by then); use `RecordingStopped` only for
+partials, after a grace period.

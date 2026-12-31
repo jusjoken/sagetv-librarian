@@ -42,15 +42,27 @@ final class Engine {
     executor = null;
   }
 
-  /** Called for RecordingCompleted / RecordingStopped. */
-  synchronized void enqueue(sage.MediaFile mf, String why) {
+  /** Grace period for partial recordings, which only ever signal RecordingStopped. */
+  static final long PARTIAL_GRACE_MILLIS = 60000L;
+
+  /**
+   * Called for RecordingCompleted / RecordingStopped. SageTV posts RecordingStopped first, before
+   * it embeds metadata into the file, and RecordingCompleted afterwards for complete recordings.
+   * Complete recordings are therefore taken from RecordingCompleted only; RecordingStopped is used
+   * for partial recordings, with a grace period so the core has finished with the file.
+   */
+  synchronized void enqueue(sage.MediaFile mf, String event) {
     if (mf == null) return;
+    boolean complete = Sage.bool("IsCompleteRecording", mf);
+    if ("RecordingStopped".equals(event) && complete) return;
     int id = Sage.integer("GetMediaFileID", mf);
     if (queue.containsKey(id)) return;
-    long due = System.currentTimeMillis() + config.delayMinutes() * 60000L;
+    long delay = config.delayMinutes() * 60000L;
+    if (!complete) delay = Math.max(delay, PARTIAL_GRACE_MILLIS);
+    long due = System.currentTimeMillis() + delay;
     queue.put(id, due);
     save();
-    Log.info("queued " + describe(mf) + " (" + why + ", due in " + config.delayMinutes() + " min)");
+    Log.info("queued " + describe(mf) + " (" + event + (complete ? "" : ", partial") + ", due in " + (delay / 1000) + " s)");
     schedule(id, due);
   }
 
