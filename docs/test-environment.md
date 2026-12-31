@@ -109,6 +109,9 @@ mmc/encoders/<id>/video_encoding_params=Great
   sidecar Librarian has to carry along, and a useful metadata source.
 - Live TV from the web client sends `BUFFER` to the encoder; the test encoder rejects it, leaving
   empty `<tuner>-0.mpgbuf` files. Harmless; encoder `BUFFER` support is a possible enhancement.
+- Hard links fail with EXDEV between two bind mounts of the same share (`/var/tv` and `/var/media`
+  mounted separately), so the plugin falls back to copy. Mount one parent and point SageTV at
+  subfolders if hard links are wanted.
 - A recording interrupted by a server restart is kept as a partial recording (format re-parsed by
   `Ministry` at startup); whether the airing is resumed depends on the favorite's settings.
 

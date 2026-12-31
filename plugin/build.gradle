@@ -1,0 +1,55 @@
+plugins {
+  id 'java'
+}
+
+version = '0.1.0'
+
+repositories {
+  mavenCentral()
+}
+
+sourceCompatibility = JavaVersion.VERSION_1_8
+targetCompatibility = JavaVersion.VERSION_1_8
+tasks.withType(JavaCompile) {
+  options.release = 8
+  options.encoding = 'UTF-8'
+}
+
+// Sage.jar is not redistributed: copy it from a SageTV server (server/Sage.jar) into lib/,
+// or point -PsageJar=/path/to/Sage.jar at it.
+def sageJar = project.hasProperty('sageJar') ? file(project.sageJar) : file('lib/Sage.jar')
+
+dependencies {
+  compileOnly files(sageJar)
+  testImplementation files(sageJar)
+  testImplementation 'junit:junit:4.13.2'
+}
+
+jar {
+  archiveBaseName = 'librarian'
+  manifest {
+    attributes 'Implementation-Title': 'SageTV Librarian', 'Implementation-Version': project.version
+  }
+}
+
+// Dev plugin package: a zip containing the jar (SageTV "JAR" package type extracts it into JARs/).
+task pluginZip(type: Zip, dependsOn: jar) {
+  archiveBaseName = 'librarian'
+  destinationDirectory = file("$buildDir/dist")
+  from jar.archiveFile
+}
+
+task manifest(dependsOn: pluginZip) {
+  doLast {
+    def zip = pluginZip.archiveFile.get().asFile
+    def md5 = java.security.MessageDigest.getInstance('MD5').digest(zip.bytes).encodeHex().toString()
+    def date = new Date().format('yyyy.MM.dd')
+    def out = file("$buildDir/dist/librarian-dev.xml")
+    out.text = file('manifest/librarian-dev.xml.template').text
+        .replace('@VERSION@', project.version.toString())
+        .replace('@MD5@', md5)
+        .replace('@DATE@', date)
+        .replace('@ZIP@', zip.name)
+    println "Wrote ${out}"
+  }
+}

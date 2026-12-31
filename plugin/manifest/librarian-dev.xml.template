@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PluginRepository version="1">
+  <SageTVPlugin>
+    <Name>SageTV Librarian</Name>
+    <Identifier>librarian</Identifier>
+    <Description>Relocates completed recordings into your Emby/Plex media folders (Show/Season NN/..., Movie (Year)/...) while they stay fully managed SageTV recordings, then notifies Emby and/or Plex.</Description>
+    <Author>jusjoken</Author>
+    <CreationDate>2026.12.31</CreationDate>
+    <ModificationDate>@DATE@</ModificationDate>
+    <Version>@VERSION@</Version>
+    <ResourcePath>plugins/librarian</ResourcePath>
+    <Webpage>https://github.com/jusjoken/sagetv-librarian</Webpage>
+    <ServerOnly>true</ServerOnly>
+    <Dependency>
+      <Core />
+      <MinVersion>9.1.6.0</MinVersion>
+    </Dependency>
+    <PluginType>Standard</PluginType>
+    <ImplementationClass>librarian.LibrarianPlugin</ImplementationClass>
+    <Package>
+      <PackageType>JAR</PackageType>
+      <Location>file:///opt/sagetv/server/SageTVPluginsDev.d/packages/@ZIP@</Location>
+      <MD5>@MD5@</MD5>
+    </Package>
+  </SageTVPlugin>
+</PluginRepository>
