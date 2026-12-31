@@ -56,6 +56,53 @@ chown -R nobody:users $D && chmod -R u+rwX,g+rwX $D
 ```
 
 ## Bring-up
+Done 2026-12-31 (templates in `unraid/`). Findings while doing it:
+- A fresh `sagetvopen` install has **no web UI**; the test server was seeded by copying an
+  existing server dir (Jetty, Vibe web client, Phoenix, BMT, sagex) minus caches
+  (`userdata/Phoenix`, `fontcache`, logs, thumbnails, `SageTVPluginsDev.d/packages-build*`).
+- Import directories live in `seeker/archive_directory=<path>,<mask>;…` (mask 1 = video);
+  recording dirs in `seeker/video_storage=<path>,<bytes>,<rule>;`.
+- Network encoders can be registered by properties alone (`NetworkEncoderManager` reads
+  `mmc/encoders/<id>/encoding_host`); block used:
+
+```
+mmc/encoders/<id>/100/0/brightness=-1
+mmc/encoders/<id>/100/0/broadcast_standard=
+mmc/encoders/<id>/100/0/contrast=-1
+mmc/encoders/<id>/100/0/device_name=
+mmc/encoders/<id>/100/0/encode_digital_tv_as_program_stream=false
+mmc/encoders/<id>/100/0/hue=-1
+mmc/encoders/<id>/100/0/last_channel=
+mmc/encoders/<id>/100/0/provider_id=0
+mmc/encoders/<id>/100/0/saturation=-1
+mmc/encoders/<id>/100/0/sharpness=-1
+mmc/encoders/<id>/100/0/tuning_mode=Cable
+mmc/encoders/<id>/100/0/tuning_plugin=
+mmc/encoders/<id>/100/0/tuning_plugin_port=0
+mmc/encoders/<id>/100/0/video_crossbar_index=0
+mmc/encoders/<id>/100/0/video_crossbar_type=100
+mmc/encoders/<id>/audio_capture_device_name=
+mmc/encoders/<id>/broadcast_standard=
+mmc/encoders/<id>/capture_config=8192
+mmc/encoders/<id>/default_device_quality=
+mmc/encoders/<id>/delay_to_wait_after_tuning=0
+mmc/encoders/<id>/device_class=NetworkEncoder
+mmc/encoders/<id>/encoder_merit=0
+mmc/encoders/<id>/encoding_host=<ip>\:<port>
+mmc/encoders/<id>/fast_network_encoder_switch=false
+mmc/encoders/<id>/forced_video_storage_path_prefix=
+mmc/encoders/<id>/last_cross_index=0
+mmc/encoders/<id>/last_cross_type=100
+mmc/encoders/<id>/live_audio_input=
+mmc/encoders/<id>/multicast_host=
+mmc/encoders/<id>/never_stop_encoding=false
+mmc/encoders/<id>/video_capture_device_name=Fake Tuner 1
+mmc/encoders/<id>/video_capture_device_num=0
+mmc/encoders/<id>/video_encoding_params=Great
+```
+  SageTV logged `devices detected=[Fake Tuner 2 on …:9001, Fake Tuner 1 on …:9000]` on start.
+- Hard links work across the share via `/mnt/user` (FUSE) when source and target are on the same pool.
+
 1. Create the share (pool-only). Seed media.
 2. `sagetv-test` from an existing SageTV docker template: rename, Bridge, ports, mounts, same
    PUID/PGID as live. Start once, **stop the container**, then edit

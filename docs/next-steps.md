@@ -1,14 +1,16 @@
 # Next steps (resume January 2027)
 
 ## Phase 0 — environment
-- [ ] Create the test share; seed media (see test-environment.md, `local/` for real paths)
-- [ ] `sagetv-test`, `emby-test` (pinned), `plex-test` containers up; isolation check passed
-- [ ] Decide guide-data source for `sagetv-test` (fresh Schedules Direct vs restored live `Wiz.bin` with tuners stripped)
+- [x] Create the test share; seed media (20 TV shows, movies, legacy sets)
+- [x] `sagetv-test`, `sagetv-test-encoder`, `emby-test` (pinned), `plex-test` (claimed) up; mounts verified isolated
+- [ ] In the UIs: SageTV → Schedules Direct account + lineup, assign lineup to Fake Tuner 1/2, create favorites (30 Rock, The Office…); Emby wizard + libraries + API key; Plex libraries + token
+- [x] Guide data: Schedules Direct entered by the user in the test server UI (D12: seeded from the existing plugin-equipped server dir)
 
 ## Phase 1 — fake tuner
 - [x] In `sagetv-test-encoder`: `--bind`, `--map`, multi-port tuners, `--fail-after/--fail-every`, TS output, Dockerfile, CI → `ghcr.io/jusjoken/sagetv-test-encoder:latest`, Unraid template (`unraid/sagetv-test-encoder.xml` in that repo)
-- [ ] Deploy the encoder container on Unraid (two ports 9000/9001, `--user 99:100`, recordings share at `/var/tv`)
-- [ ] Register two fake tuners in `sagetv-test`; confirm favorites record and `RecordingCompleted` fires
+- [x] Encoder container deployed (two ports 9000/9001, `--user 99:100`, recordings share at `/var/tv`)
+- [x] Register two fake tuners in `sagetv-test` (by properties) — detected on start
+- [ ] Confirm favorites record on the fake tuners and `RecordingCompleted` fires
 - [ ] Confirm files stay flat in `/var/tv` and are invisible to emby-test/plex-test
 
 ## Phase 2 — plugin v0.1

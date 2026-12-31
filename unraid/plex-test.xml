@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>plex-test</Name>
+  <Repository>linuxserver/plex:latest</Repository>
+  <Registry>https://hub.docker.com/r/linuxserver/plex/</Registry>
+  <Network>bridge</Network>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/jusjoken/sagetv-librarian</Support>
+  <Project>https://github.com/jusjoken/sagetv-librarian</Project>
+  <Overview>SageTV Librarian TEST Plex. Bridge network on 33400; libraries from the sagetest share only. Do not map 1900/32410-14/32469 (live Plex owns them).</Overview>
+  <Category>MediaServer:Video</Category>
+  <WebUI>http://[IP]:[PORT:32400]/web</WebUI>
+  <Icon>https://raw.githubusercontent.com/linuxserver/docker-templates/master/linuxserver.io/img/plex-icon.png</Icon>
+  <ExtraParams/>
+  <Config Name="Webui" Target="32400" Default="33400" Mode="tcp" Description="" Type="Port" Display="always" Required="true" Mask="false">33400</Config>
+  <Config Name="Appdata" Target="/config" Default="[SHARE]/appdata/plex-test/" Mode="rw" Description="" Type="Path" Display="always" Required="true" Mask="false">[SHARE]/appdata/plex-test/</Config>
+  <Config Name="TV" Target="/tv" Default="[SHARE]/media/TV/" Mode="rw" Description="" Type="Path" Display="always" Required="true" Mask="false">[SHARE]/media/TV/</Config>
+  <Config Name="Movies" Target="/movies" Default="[SHARE]/media/Movies/" Mode="rw" Description="" Type="Path" Display="always" Required="true" Mask="false">[SHARE]/media/Movies/</Config>
+  <Config Name="Transcode" Target="/transcode" Default="[SHARE]/transcode/" Mode="rw" Description="" Type="Path" Display="always" Required="true" Mask="false">[SHARE]/transcode/</Config>
+  <Config Name="VERSION" Target="VERSION" Default="docker" Mode="" Description="" Type="Variable" Display="always" Required="false" Mask="false">docker</Config>
+  <Config Name="PLEX_CLAIM" Target="PLEX_CLAIM" Default="" Mode="" Description="Only needed on first start" Type="Variable" Display="always" Required="false" Mask="true"></Config>
+  <Config Name="ADVERTISE_IP" Target="ADVERTISE_IP" Default="http://[UNRAID-IP]:33400/" Mode="" Description="" Type="Variable" Display="advanced" Required="false" Mask="false">http://[UNRAID-IP]:33400/</Config>
+  <Config Name="PUID" Target="PUID" Default="99" Mode="" Description="" Type="Variable" Display="advanced" Required="false" Mask="false">99</Config>
+  <Config Name="PGID" Target="PGID" Default="100" Mode="" Description="" Type="Variable" Display="advanced" Required="false" Mask="false">100</Config>
+</Container>

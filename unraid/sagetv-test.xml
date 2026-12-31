@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>sagetv-test</Name>
+  <Repository>sagetvopen/sagetv-server-java11</Repository>
+  <Registry>https://hub.docker.com/r/sagetvopen/sagetv-server-java11/</Registry>
+  <Network>bridge</Network>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/jusjoken/sagetv-librarian</Support>
+  <Project>https://github.com/jusjoken/sagetv-librarian</Project>
+  <Overview>SageTV Librarian TEST server. Isolated: bridge network, own appdata, only the sagetest share. Never mount /mnt/user or live media here.</Overview>
+  <Category>MediaServer:Video</Category>
+  <WebUI>http://[IP]:[PORT:8080]/</WebUI>
+  <Icon>https://raw.githubusercontent.com/OpenSageTV/sagetv-dockers/master/resources/SageTVOS_icon.png</Icon>
+  <ExtraParams/>
+  <Config Name="SageTV WebUI" Target="8080" Default="8180" Mode="tcp" Description="" Type="Port" Display="always" Required="true" Mask="false">8180</Config>
+  <Config Name="SageTV server" Target="42024" Default="42124" Mode="tcp" Description="" Type="Port" Display="always" Required="true" Mask="false">42124</Config>
+  <Config Name="Media server" Target="7818" Default="7918" Mode="tcp" Description="" Type="Port" Display="always" Required="true" Mask="false">7918</Config>
+  <Config Name="SageTV Appdata Path" Target="/opt/sagetv" Default="[SHARE]/appdata/sagetv-test/" Mode="rw" Description="" Type="Path" Display="always" Required="true" Mask="false">[SHARE]/appdata/sagetv-test/</Config>
+  <Config Name="Recordings" Target="/var/tv" Default="[SHARE]/recordings/" Mode="rw" Description="SageTV recording directory" Type="Path" Display="always" Required="true" Mask="false">[SHARE]/recordings/</Config>
+  <Config Name="Media" Target="/var/media" Default="[SHARE]/media/" Mode="rw" Description="Emby/Plex-layout media library (TV, Movies) = SageTV import dirs" Type="Path" Display="always" Required="true" Mask="false">[SHARE]/media/</Config>
+  <Config Name="Legacy media" Target="/var/mediaext" Default="[SHARE]/legacy/" Mode="rw" Description="SageTV-style flat media for adoption tests" Type="Path" Display="always" Required="true" Mask="false">[SHARE]/legacy/</Config>
+  <Config Name="SageTV version" Target="VERSION" Default="latest" Mode="" Description="" Type="Variable" Display="always" Required="true" Mask="false">latest</Config>
+  <Config Name="JVM Memory" Target="JAVA_MEM_MB" Default="1024" Mode="" Description="" Type="Variable" Display="always" Required="false" Mask="false">1024</Config>
+  <Config Name="PUID" Target="PUID" Default="99" Mode="" Description="" Type="Variable" Display="advanced" Required="false" Mask="false">99</Config>
+  <Config Name="PGID" Target="PGID" Default="100" Mode="" Description="" Type="Variable" Display="advanced" Required="false" Mask="false">100</Config>
+  <Config Name="Install Gentuner" Target="OPT_GENTUNER" Default="N" Mode="" Description="" Type="Variable" Display="advanced-hide" Required="false" Mask="false">N</Config>
+  <Config Name="Install CommandIR" Target="OPT_COMMANDIR" Default="N" Mode="" Description="" Type="Variable" Display="advanced-hide" Required="false" Mask="false">N</Config>
+  <Config Name="Install Native Comskip" Target="OPT_COMSKIP" Default="Y" Mode="" Description="" Type="Variable" Display="advanced-hide" Required="false" Mask="false">Y</Config>
+  <Config Name="Set permissions" Target="OPT_SETPERMS" Default="Y" Mode="" Description="" Type="Variable" Display="advanced-hide" Required="false" Mask="false">Y</Config>
+  <Config Name="Enable LIRC" Target="OPT_LIRC" Default="N" Mode="" Description="" Type="Variable" Display="advanced-hide" Required="false" Mask="false">N</Config>
+</Container>

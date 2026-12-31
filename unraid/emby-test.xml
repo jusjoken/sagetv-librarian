@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>emby-test</Name>
+  <Repository>linuxserver/emby:4.10.2.0-ls309</Repository>
+  <Registry>https://hub.docker.com/r/linuxserver/emby/</Registry>
+  <Network>bridge</Network>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/jusjoken/sagetv-librarian</Support>
+  <Project>https://github.com/jusjoken/sagetv-librarian</Project>
+  <Overview>SageTV Librarian TEST Emby, pinned to the live Emby version. Libraries from the sagetest share only.</Overview>
+  <Category>MediaServer:Video</Category>
+  <WebUI>http://[IP]:[PORT:8096]/</WebUI>
+  <Icon>https://raw.githubusercontent.com/linuxserver/docker-templates/master/linuxserver.io/img/emby-logo.png</Icon>
+  <ExtraParams/>
+  <Config Name="HTTP" Target="8096" Default="8196" Mode="tcp" Description="" Type="Port" Display="always" Required="true" Mask="false">8196</Config>
+  <Config Name="AppData Config Path" Target="/config" Default="[SHARE]/appdata/emby-test/" Mode="rw" Description="" Type="Path" Display="always" Required="true" Mask="false">[SHARE]/appdata/emby-test/</Config>
+  <Config Name="TV" Target="/data/tvshows" Default="[SHARE]/media/TV/" Mode="rw" Description="" Type="Path" Display="always" Required="true" Mask="false">[SHARE]/media/TV/</Config>
+  <Config Name="Movies" Target="/data/movies" Default="[SHARE]/media/Movies/" Mode="rw" Description="" Type="Path" Display="always" Required="true" Mask="false">[SHARE]/media/Movies/</Config>
+  <Config Name="PUID" Target="PUID" Default="99" Mode="" Description="" Type="Variable" Display="advanced" Required="false" Mask="false">99</Config>
+  <Config Name="PGID" Target="PGID" Default="100" Mode="" Description="" Type="Variable" Display="advanced" Required="false" Mask="false">100</Config>
+</Container>

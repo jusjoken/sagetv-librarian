@@ -59,3 +59,12 @@ stay in the recording folder (still suffixed `-<airingID>-<seg>`), and `extended
 changes `createValidFilename` globally (thumbnail/EPG asset names, every future recording).
 A plugin must not silently flip global core behaviour. Users may still set them by hand for nicer
 flat names; the plugin treats them as unrelated.
+
+## D12 — Seed the test SageTV from an existing plugin-equipped server dir
+A fresh `sagetvopen` container has no web UI and can only be configured with a Placeshifter or
+MiniClient. The test server was seeded from an existing (non-production, tuner-less) server dir
+that already had Jetty, the Vibe web client, Phoenix, BMT and sagex installed, with caches
+excluded and `network_encoder_discovery`, `seeker/video_storage`, `seeker/archive_directory`
+edited while stopped. Guide data comes from the user's own Schedules Direct account entered in
+the test server UI; the fake tuners are registered by properties, not discovery, so no other
+SageTV on the LAN can pick them up.
