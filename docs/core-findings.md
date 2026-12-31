@@ -55,7 +55,7 @@ Checked against `google/sagetv` `master` (java/sage) on 2026-12-29/30. Line numb
   Event var key for the file: `MediaFile`.
 - Plugins run in the server JVM and may call `sage.*` internals (sagex, Phoenix do).
 
-## Network encoder protocol (for the fake tuner)
+## Network encoder protocol (implemented by sagetv-test-encoder)
 - `NetworkCaptureDevice` sends `START <name>|[uploadID|]<channel>|<2*time>|<file>|<quality>`,
   `STOP`, `GET_FILE_SIZE <file>`, `SWITCH`, `TUNE`, `AUTOTUNE`, `AUTOSCAN`, `AUTOINFOSCAN`,
   `BUFFER`, `BUFFER_SWITCH`, `NOOP`, `VERSION`. Discovery is UDP broadcast on `discovery_port`

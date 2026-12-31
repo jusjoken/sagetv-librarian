@@ -34,6 +34,16 @@ default, which would break plugin → Emby/Plex notifications.
 A small network-encoder emulator records ffmpeg `testsrc` TS streams so every scheduled favorite
 "records" without touching live tuners or OpenDCT.
 
+## D11 — Reuse jusjoken/sagetv-test-encoder as the fake tuner
+An encoder already exists: <https://github.com/jusjoken/sagetv-test-encoder> (Java 8+, Gradle,
+Apache-2.0; v2 protocol `VERSION/NOOP/TUNE/AUTOTUNE/START/GET_FILE_SIZE/GET_SIZE/STOP`; ffmpeg
+`testsrc2` + silence → MPEG-2/MP2 TS; path containment; proven against a real SageTV). Writing a
+second emulator here was dropped. The Librarian repo only references it. Changes needed live in
+that repo: configurable bind address (it binds `127.0.0.1` today; the container needs `0.0.0.0`),
+a `Dockerfile` (JRE + ffmpeg), optional `--fail-after <seconds>` for the multi-segment case.
+Two tuners = two instances/containers on 9000 and 9001; `SWITCH`/`BUFFER` are not needed because
+SageTV falls back to STOP/START for v2 encoders without fast-switch.
+
 ## D8 — Pin the test Emby to the live Emby version
 Coexistence testing should match what the user actually runs; `latest` is not used.
 

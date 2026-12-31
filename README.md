@@ -29,10 +29,12 @@ No SageTV core changes. No symlink/hardlink mirror trees. One mechanism, a small
 
 ```
 plugin/            Java SageTV plugin (manifest + sources)
-tools/fake-tuner/  SageTV network-encoder emulator used by the test stack
 unraid/            Docker templates for the test containers
 docs/              Design, findings, decisions, test plan
 ```
+
+The fake tuner used by the test stack is a separate project:
+[jusjoken/sagetv-test-encoder](https://github.com/jusjoken/sagetv-test-encoder) (see decisions.md D11).
 
 ## License
 

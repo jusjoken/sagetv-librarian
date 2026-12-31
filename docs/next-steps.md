@@ -6,7 +6,7 @@
 - [ ] Decide guide-data source for `sagetv-test` (fresh Schedules Direct vs restored live `Wiz.bin` with tuners stripped)
 
 ## Phase 1 — fake tuner
-- [ ] `tools/fake-tuner`: Python network-encoder emulator + Dockerfile (ffmpeg testsrc → growing TS)
+- [ ] In `sagetv-test-encoder`: bind-address option, `Dockerfile` (JRE + ffmpeg), `--fail-after`; publish image / Unraid template
 - [ ] Register two fake tuners in `sagetv-test`; confirm favorites record and `RecordingCompleted` fires
 - [ ] Confirm files stay flat in `/var/tv` and are invisible to emby-test/plex-test
 
