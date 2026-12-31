@@ -102,6 +102,15 @@ mmc/encoders/<id>/video_encoding_params=Great
 ```
   SageTV logged `devices detected=[Fake Tuner 2 on …:9001, Fake Tuner 1 on …:9000]` on start.
 - Hard links work across the share via `/mnt/user` (FUSE) when source and target are on the same pool.
+- `time_zone=<IANA zone>` in `Sage.properties` overrides the JVM/container zone; a cloned config
+  carries the source server's zone — fix it or log times and the guide display are shifted.
+- Phoenix/BMT (present in the cloned config) writes a `<recording>.properties` sidecar for each
+  completed recording (`ScrapedBy=Phoenix`, tvdb ids, OriginalAirDate) — exactly the kind of
+  sidecar Librarian has to carry along, and a useful metadata source.
+- Live TV from the web client sends `BUFFER` to the encoder; the test encoder rejects it, leaving
+  empty `<tuner>-0.mpgbuf` files. Harmless; encoder `BUFFER` support is a possible enhancement.
+- A recording interrupted by a server restart is kept as a partial recording (format re-parsed by
+  `Ministry` at startup); whether the airing is resumed depends on the favorite's settings.
 
 1. Create the share (pool-only). Seed media.
 2. `sagetv-test` from an existing SageTV docker template: rename, Bridge, ports, mounts, same
