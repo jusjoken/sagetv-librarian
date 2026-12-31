@@ -14,7 +14,7 @@ Generic version. Concrete IPs/ports/pools for the author's box are in git-ignore
 | `sagetv-test` | `sagetvopen/sagetv-server-java11` | web 8180→8080, server 42124→42024, 7918→7818 | `<share>/appdata/sagetv-test`→`/opt/sagetv`; `<share>/recordings`→`/var/tv`; `<share>/media`→`/var/media` |
 | `emby-test` | `linuxserver/emby:<same tag as live>` | 8196→8096 | `<share>/appdata/emby-test`→`/config`; `<share>/media/TV`→`/data/tvshows`; `<share>/media/Movies`→`/data/movies` |
 | `plex-test` | `linuxserver/plex` | 33400→32400 (avoid 32401: live Plex binds it on localhost; don't map 1900/32410-14/32469) | `<share>/appdata/plex-test`→`/config`; `<share>/media/TV`→`/tv`; `<share>/media/Movies`→`/movies`; `VERSION=docker`, `PLEX_CLAIM` |
-| `sagetest-tuner` (×2) | [sagetv-test-encoder](https://github.com/jusjoken/sagetv-test-encoder) image | 9000, 9001 | `<share>/recordings`→`/var/tv` (same path as sagetv-test) |
+| `sagetv-test-encoder` | `ghcr.io/jusjoken/sagetv-test-encoder:latest` (`PORTS=9000,9001`, one process, two tuners) | 9000, 9001 | `<share>/recordings`→`/var/tv` (same path as sagetv-test) |
 
 ## Share layout
 ```
@@ -76,9 +76,10 @@ chown -R nobody:users $D && chmod -R u+rwX,g+rwX $D
    a file dropped into `recordings/` is invisible to them.
 6. Fake tuner: [sagetv-test-encoder](https://github.com/jusjoken/sagetv-test-encoder) (D11).
    On `START` it runs ffmpeg `testsrc2` + silence → MPEG-2/MP2 TS until `STOP`, so the file grows
-   (SageTV polls `GET_FILE_SIZE`) and is valid TS. Run two containers (ports 9000 and 9001) bound to
-   `0.0.0.0`, each mounting `<share>/recordings` at `/var/tv`; `--fail-after N` to force a
-   mid-recording stop (multi-segment). Register in SageTV setup as network encoders at
+   (SageTV polls `GET_FILE_SIZE`) and is valid MPEG-PS/TS. One container, `PORTS=9000,9001` (two
+   tuners), `--user <PUID>:<PGID>` of sagetv-test, `<share>/recordings` mounted at `/var/tv`;
+   `FAIL_AFTER=N` to force a mid-recording stop (multi-segment). Unraid template:
+   `unraid/sagetv-test-encoder.xml` in the encoder repo. Register in SageTV setup as network encoders at
    `<host-ip>:9000` and `<host-ip>:9001`, assign the guide lineup; any channel tunes OK.
 7. Plugin deploy loop: build against `appdata/sagetv-test/server/Sage.jar`; copy the JAR to
    `server/JARs/` and a `SageTVPluginsDev.xml` manifest to `server/`; `docker restart sagetv-test`;

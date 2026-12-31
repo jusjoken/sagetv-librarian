@@ -41,8 +41,10 @@ Apache-2.0; v2 protocol `VERSION/NOOP/TUNE/AUTOTUNE/START/GET_FILE_SIZE/GET_SIZE
 second emulator here was dropped. The Librarian repo only references it. Changes needed live in
 that repo: configurable bind address (it binds `127.0.0.1` today; the container needs `0.0.0.0`),
 a `Dockerfile` (JRE + ffmpeg), optional `--fail-after <seconds>` for the multi-segment case.
-Two tuners = two instances/containers on 9000 and 9001; `SWITCH`/`BUFFER` are not needed because
-SageTV falls back to STOP/START for v2 encoders without fast-switch.
+Done 2026-12-31 (plus `--map` path rewriting so a SageTV on another host, e.g. a Windows VM
+recording to an SMB share, can use the same container; comma-separated ports = several tuners in
+one process; image `ghcr.io/jusjoken/sagetv-test-encoder`). `SWITCH`/`BUFFER` are not needed
+because SageTV falls back to STOP/START for v2 encoders without fast-switch.
 
 ## D8 — Pin the test Emby to the live Emby version
 Coexistence testing should match what the user actually runs; `latest` is not used.

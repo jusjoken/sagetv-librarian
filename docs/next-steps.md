@@ -6,7 +6,8 @@
 - [ ] Decide guide-data source for `sagetv-test` (fresh Schedules Direct vs restored live `Wiz.bin` with tuners stripped)
 
 ## Phase 1 — fake tuner
-- [ ] In `sagetv-test-encoder`: bind-address option, `Dockerfile` (JRE + ffmpeg), `--fail-after`; publish image / Unraid template
+- [x] In `sagetv-test-encoder`: `--bind`, `--map`, multi-port tuners, `--fail-after/--fail-every`, TS output, Dockerfile, CI → `ghcr.io/jusjoken/sagetv-test-encoder:latest`, Unraid template (`unraid/sagetv-test-encoder.xml` in that repo)
+- [ ] Deploy the encoder container on Unraid (two ports 9000/9001, `--user 99:100`, recordings share at `/var/tv`)
 - [ ] Register two fake tuners in `sagetv-test`; confirm favorites record and `RecordingCompleted` fires
 - [ ] Confirm files stay flat in `/var/tv` and are invisible to emby-test/plex-test
 
