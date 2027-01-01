@@ -66,6 +66,7 @@ public final class LibrarianPlugin implements sage.SageTVPlugin {
       case Config.ARCHIVE_TV: return String.valueOf(config.archiveTv());
       case Config.ARCHIVE_MOVIES: return String.valueOf(config.archiveMovies());
       case Config.SWEEP_ON_START: return String.valueOf(config.sweepOnStart());
+      case Config.WRITE_NFO: return String.valueOf(config.writeNfo());
       case Config.DELAY_MINUTES: return String.valueOf(config.delayMinutes());
       case Config.MULTI_SEGMENT: return config.multiSegment();
       default: return config.get(setting, "");

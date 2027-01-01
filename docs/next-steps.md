@@ -26,7 +26,8 @@
 ## Phase 3
 - [x] Multi-segment policy (`parts`/`skip`, D13)
 - [x] Comskip ordering: Commercial Detector API wait + sidecar settle (0.1.6)
-- [ ] Windows SageTV (VM) install test; NFO writing option; "adopt existing" pass (row 12)
+- [x] NFO writing option (0.1.7; Emby reads plot/genres from it)
+- [ ] Windows SageTV (VM) install test; "adopt existing" pass (row 12)
 - [ ] Windows path handling; docs for users; plugin repository submission (OpenSageTV plugin manifest)
 
 ## Open design questions to settle while implementing

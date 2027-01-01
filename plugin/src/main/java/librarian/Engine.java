@@ -218,6 +218,13 @@ final class Engine {
     if (plan.archive) {
       Sage.call("MoveFileToLibrary", mf);
     }
+    if (config.writeNfo()) {
+      try {
+        Nfo.write(plan.destinations, planner.info(mf, plan));
+      } catch (RuntimeException e) {
+        Log.error("NFO metadata lookup failed", e);
+      }
+    }
     Log.info("relocated via " + how + (sidecars > 0 ? " with " + sidecars + " sidecar(s)" : "") + ": " + plan.destination()
         + (plan.multiSegment() ? " (+" + (plan.sources.length - 1) + " part(s))" : ""));
     status("relocated", plan.destination());

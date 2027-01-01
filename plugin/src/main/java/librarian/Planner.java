@@ -10,6 +10,45 @@ final class Planner {
     this.config = config;
   }
 
+  /** Collects guide metadata for NFO files; tolerant of missing fields. */
+  Nfo.Info info(sage.MediaFile mf, Plan plan) {
+    Nfo.Info i = new Nfo.Info();
+    Object airing = Sage.call("GetMediaFileAiring", mf);
+    i.movie = plan.kind == Plan.Kind.MOVIE;
+    i.showTitle = Sage.string("GetShowTitle", airing);
+    i.episodeTitle = Sage.string("GetShowEpisode", airing);
+    i.plot = Sage.string("GetShowDescription", airing);
+    i.season = Sage.integer("GetShowSeasonNumber", airing);
+    i.episode = Sage.integer("GetShowEpisodeNumber", airing);
+    i.airedMillis = Sage.longValue("GetOriginalAiringDate", airing);
+    if (i.airedMillis <= 0) i.airedMillis = Sage.longValue("GetAiringStartTime", airing);
+    i.year = Sage.string("GetShowYear", airing).trim();
+    i.runtimeMinutes = (int) (Sage.longValue("GetAiringDuration", airing) / 60000L);
+    i.externalId = Sage.string("GetShowExternalID", airing);
+    i.genres = new java.util.ArrayList<>();
+    Object cats = Sage.call("GetShowCategoriesList", airing);
+    if (cats instanceof Object[]) for (Object c : (Object[]) cats) if (c != null && !c.toString().isEmpty()) i.genres.add(c.toString());
+    i.actors = new java.util.ArrayList<>();
+    Object people = Sage.call("GetPeopleListInShowInRole", airing, "Actor");
+    if (people instanceof Object[]) for (Object p : (Object[]) people) if (p != null) i.actors.add(p.toString());
+    i.tvdbId = tvdbIdFromSidecar(plan.destinations[0]);
+    return i;
+  }
+
+  /** Phoenix/BMT sidecars carry MediaProviderID=tvdb + MediaProviderDataID=<series id>. */
+  private static String tvdbIdFromSidecar(File video) {
+    File props = new File(video.getPath() + ".properties");
+    if (!props.isFile()) return "";
+    try (java.io.InputStream in = new java.io.FileInputStream(props)) {
+      java.util.Properties p = new java.util.Properties();
+      p.load(in);
+      if ("tvdb".equalsIgnoreCase(p.getProperty("MediaProviderID", ""))) return p.getProperty("MediaProviderDataID", "").trim();
+    } catch (java.io.IOException e) {
+      // ignore
+    }
+    return "";
+  }
+
   Plan plan(sage.MediaFile mf) throws Skip {
     if (!Sage.bool("IsTVFile", mf)) throw new Skip("not a TV recording");
     if (Sage.bool("IsFileCurrentlyRecording", mf)) throw new Skip("still recording");

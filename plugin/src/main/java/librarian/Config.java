@@ -22,6 +22,7 @@ final class Config {
   static final String MULTI_SKIP = "skip";
   static final String MULTI_PARTS = "parts";
   static final String SWEEP_ON_START = "sweep_on_start";
+  static final String WRITE_NFO = "write_nfo";
   static final String EMBY_URL = "emby_url";
   static final String EMBY_API_KEY = "emby_api_key";
   static final String EMBY_PATH_MAP = "emby_path_map";
@@ -33,7 +34,7 @@ final class Config {
 
   static final String[] SETTINGS = {
     ENABLED, DRY_RUN, TV_ROOT, MOVIE_ROOT, HANDLE_FAVORITES, HANDLE_MANUAL, HANDLE_OTHER,
-    ARCHIVE_TV, ARCHIVE_MOVIES, DELAY_MINUTES, SETTLE_SECONDS, MULTI_SEGMENT, SWEEP_ON_START,
+    ARCHIVE_TV, ARCHIVE_MOVIES, DELAY_MINUTES, SETTLE_SECONDS, MULTI_SEGMENT, WRITE_NFO, SWEEP_ON_START,
     EMBY_URL, EMBY_API_KEY, EMBY_PATH_MAP, PLEX_URL, PLEX_TOKEN, PLEX_PATH_MAP,
     PROCESS_NOW, STATUS
   };
@@ -70,6 +71,7 @@ final class Config {
   int delayMinutes() { return Math.max(0, getInt(DELAY_MINUTES, 0)); }
   int settleSeconds() { return Math.max(0, getInt(SETTLE_SECONDS, 120)); }
   String multiSegment() { return MULTI_SKIP.equals(get(MULTI_SEGMENT, MULTI_PARTS)) ? MULTI_SKIP : MULTI_PARTS; }
+  boolean writeNfo() { return getBoolean(WRITE_NFO, false); }
   boolean sweepOnStart() { return getBoolean(SWEEP_ON_START, false); }
   String embyUrl() { return get(EMBY_URL, "").trim(); }
   String embyApiKey() { return get(EMBY_API_KEY, "").trim(); }
@@ -81,7 +83,7 @@ final class Config {
   static int type(String key) {
     switch (key) {
       case ENABLED: case DRY_RUN: case HANDLE_FAVORITES: case HANDLE_MANUAL: case HANDLE_OTHER:
-      case ARCHIVE_TV: case ARCHIVE_MOVIES: case SWEEP_ON_START:
+      case ARCHIVE_TV: case ARCHIVE_MOVIES: case SWEEP_ON_START: case WRITE_NFO:
         return sage.SageTVPlugin.CONFIG_BOOL;
       case DELAY_MINUTES: case SETTLE_SECONDS:
         return sage.SageTVPlugin.CONFIG_INTEGER;
@@ -115,6 +117,7 @@ final class Config {
       case DELAY_MINUTES: return "Delay before relocating (minutes)";
       case SETTLE_SECONDS: return "Wait while sidecars change (seconds)";
       case MULTI_SEGMENT: return "Split recordings (several files)";
+      case WRITE_NFO: return "Write .nfo metadata files";
       case SWEEP_ON_START: return "Scan recording folders at startup";
       case EMBY_URL: return "Emby server URL";
       case EMBY_API_KEY: return "Emby API key";
@@ -142,6 +145,7 @@ final class Config {
       case DELAY_MINUTES: return "Wait after a recording completes, e.g. for comskip. 0 = right away.";
       case SETTLE_SECONDS: return "Postpone while comskip/other tools are still writing .edl/.log/.txt files. 0 = off.";
       case MULTI_SEGMENT: return "parts: move as '- pt1', '- pt2' (Plex stacks them, Emby shows part 1). skip: leave in place.";
+      case WRITE_NFO: return "Write Kodi-style .nfo (title, plot, aired, S/E, genres, cast) from the guide. Needs the NFO reader/agent in Emby/Plex.";
       case SWEEP_ON_START: return "When SageTV starts, queue matching recordings still in the recording folders.";
       case EMBY_URL: return "e.g. http://emby:8096. Empty = no Emby notifications.";
       case EMBY_API_KEY: return "Emby > Settings > Advanced > API Keys.";
