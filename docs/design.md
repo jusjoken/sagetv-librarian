@@ -55,10 +55,10 @@ After relocation nothing but those rules (or a manual delete) can remove the fil
 disk-pressure deletion is per recording folder and the file no longer belongs to one.
 `archive` is an explicit per-rule override that additionally exempts the file from keep-at-most.
 
-Caveat (manual p. 49): when a recording is *un*-archived SageTV marks it as a Manual Recording,
-which is never auto-deleted. So turning a rule's `archive` flag on and later off does **not**
-restore keep-at-most / auto-delete for files already archived; Librarian never un-archives on the
-user's behalf, and the rule editor should warn that `archive` is effectively one-way per file.
+Caveat (manual p. 49): when a recording is *un*-archived **from the SageTV UI** it is marked as a
+Manual Recording, which is never auto-deleted (the core API `MoveTVFileOutOfLibrary` does not do
+this — verified). Librarian never un-archives on the user's behalf; the help text warns that
+turning a rule's `archive` flag off later does not un-archive files already archived.
 
 ## Rules — suggested defaults
 
@@ -80,8 +80,9 @@ user's behalf, and the rule editor should warn that `archive` is effectively one
 - **`seeker/use_errant_dir`** (manual App. A): recordings SageTV cannot reconcile go to an errant
   subfolder or are imported as videos. Crash-mid-move recovery must finish or roll back before the
   next recovery scan so a half-moved file is never classified as errant.
-- **Multi-segment recordings** → policy option: skip / move as `- pt1`, `- pt2` (Plex stacks, Emby
-  does not for TV) / concatenate TS then relink.
+- **Multi-segment recordings** → setting `multi_segment`: `parts` (default; relocated as `- pt1`,
+  `- pt2`… with the same segment count so `setFiles` accepts it; Plex stacks them, Emby shows the
+  first part) or `skip`. Concatenation would need a new MediaFile and is not planned for v0.1.
 - **Deletes from Emby/Plex** → SageTV's lost-file handling removes the DB entry at the next scan.
   Document it, or advise disabling deletion for Emby/Plex users.
 - **Previously hand-moved files** → optional "adopt existing" pass (phase 3).

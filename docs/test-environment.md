@@ -149,17 +149,42 @@ mmc/encoders/<id>/video_encoding_params=Great
 ## Test matrix
 | # | Scenario | Expect |
 |---|---|---|
-| 1 | Favorite episode with S/E | in `media/TV/Show/Season NN/`; still a SageTV recording; visible in Emby+Plex after notify |
-| 2 | Episode without S/E | date-based name; matched or shown via NFO |
-| 3 | Movie | `media/Movies/Title (Year)/` |
-| 4 | Favorite keep-at-most 2 | oldest relocated file deleted by SageTV; Emby/Plex drop it after notify |
-| 5 | Watched in SageTV before move | state intact after move |
-| 6 | Delete from Emby / from Plex | SageTV removes DB entry at next scan; no orphan |
+| 1 ✅ | Favorite episode with S/E | in `media/TV/Show/Season NN/`; still a SageTV recording; visible in Emby+Plex after notify |
+| 2 ✅ | Episode without S/E | date-based name; matched or shown via NFO |
+| 3 ✅ | Movie | `media/Movies/Title (Year)/` |
+| 4 ✅ | Favorite keep-at-most | oldest relocated file deleted by SageTV; Emby/Plex drop it after notify |
+| 5 ✅ | Watched in SageTV before/after move | state intact after move |
+| 6 ✅ (Emby) | Delete from Emby / from Plex | SageTV removes DB entry at next scan; no orphan |
 | 7 | Same-FS vs cross-FS (phase B) | hard link vs copy; no partial files visible to Emby/Plex |
 | 8 | Restart mid-move / destination full | queue resumes; source never deleted before DB update |
-| 9 | Multi-segment recording | chosen policy applied |
-| 10 | Rule with archive on | `IsLibraryFile` true; keep-at-most no longer applies |
+| 9 ✅ | Multi-segment recording | chosen policy applied |
+| 10 ✅ | Rule with archive on | `IsLibraryFile` true; keep-at-most no longer applies |
 | 11 ✅ | Path mapping | notifications use Emby-side and Plex-side paths |
 | 12 | Legacy adoption (phase 3) | `legacy/` files relocated without losing metadata |
-| 13 | Library rescan after relocation, with the Video Browser option "recorded files in import dirs = recordings" set each way | no duplicate imported-video entry; the file stays owned by the relocated MediaFile |
-| 14 | Rule archive on → off | already-archived files stay archived; un-archiving one by hand makes it a Manual Recording (keep-at-most not restored) |
+| 13 ✅ | Library rescan after relocation, with the Video Browser option "recorded files in import dirs = recordings" set each way | no duplicate imported-video entry; the file stays owned by the relocated MediaFile |
+| 14 ⚠ | Rule archive on → off | already-archived files stay archived; un-archive via API does **not** make a Manual Recording (only the STV UI does) |
+
+## Results log (2026-12-31, plugin 0.1.0–0.1.3 on the test stack)
+- Rows 1, 2, 3, 11: favorites, a date-named episode and a movie relocated automatically on
+  `RecordingCompleted`; Emby (`204`) and Plex (`200`) indexed them at the mapped paths, with
+  correct S/E, premiere date (Season 2026) and movie match (2008).
+- Row 4: keep-at-most 1 on a favorite deleted the older *relocated* 4-part recording; the plugin's
+  `MediaFileRemoved` handler removed the orphan sidecar and sent Emby `Deleted` / Plex refresh.
+  Note: manual (timed) recordings are exempt from keep-at-most while their `ManualRecord` exists.
+- Row 5: `SetWatched` on a relocated file works (same Airing, favorite link intact).
+- Row 6: deleting via Emby's API removed the file; SageTV's next verification pass
+  ("Removing MediaFile because it failed verification") dropped the DB entry and the plugin
+  notified both servers. Plex-side delete not yet exercised (same mechanism).
+- Row 9: `FAIL_AFTER=150` → `SEEKER HAS DETECTED A HALT IN THE ENCODER` after ~60 s of no growth →
+  new segment; a 12-minute recording produced 4 segments. Policy `parts` relinked them as
+  `… - pt1.ts`…`pt4.ts` (4 segments in Wiz.bin); Plex stacked them into one episode with 4 parts;
+  Emby showed one episode with a single source.
+- Row 10: `MoveFileToLibrary` on a relocated file sets `IsLibraryFile` without moving it.
+- Row 13: `RunLibraryImportScan` with `enable_converting_imported_videos_to_tv_recordings` true and
+  false: "Attempted to add already existing file path to database", no duplicates.
+- Row 14: un-archiving through the API (`MoveTVFileOutOfLibrary`) did **not** create a manual
+  recording; that behaviour belongs to the default STV UI, not the core. Keep-at-most therefore
+  resumes after an API un-archive.
+- Very short partial (69 s) was not indexed by Emby or Plex; a 5-minute recording was.
+- Not yet: row 7 hard-link path on a real server (copy path proven; link path unit-tested),
+  row 8 (restart mid-move / disk full), row 12 (legacy adoption).

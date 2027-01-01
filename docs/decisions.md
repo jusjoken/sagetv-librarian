@@ -68,3 +68,9 @@ excluded and `network_encoder_discovery`, `seeker/video_storage`, `seeker/archiv
 edited while stopped. Guide data comes from the user's own Schedules Direct account entered in
 the test server UI; the fake tuners are registered by properties, not discovery, so no other
 SageTV on the LAN can pick them up.
+
+## D13 — Multi-segment recordings default to `parts`
+`MediaFile.setFiles` requires the same number of segments, so segments cannot be collapsed while
+keeping the MediaFile. Relocating them as `… - pt1`, `… - pt2` keeps SageTV playback seamless,
+Plex stacks the parts into one episode, Emby shows the first part. `skip` (leave in the recording
+folder) is the alternative; silently never appearing in Emby/Plex was judged the worse surprise.

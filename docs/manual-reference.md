@@ -36,8 +36,9 @@ media library.
 - SageTV Recordings menu filters: Current (non-archived) / Archived / both.
 
 **Librarian implication:** archive is purely a lifecycle flag (matches decision: archive off by
-default, per-rule override). Because un-archiving produces a Manual Recording, a rule's archive
-flag is effectively one-way per file — switching it off later does not restore keep-at-most
+default, per-rule override). Verified 2026-12-31: the "un-archive → Manual Recording" behaviour is
+implemented by the default STV UI, not the core — `MoveTVFileOutOfLibrary` via the API leaves the
+file a plain favorite recording. So only users un-archiving from the UI get the one-way effect
 (see design.md, test-matrix row 14).
 
 ## Favorites: AutoDelete and Keep At Most (Favorite Details, p. 74)
