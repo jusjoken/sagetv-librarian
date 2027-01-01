@@ -52,6 +52,9 @@ If `setFiles()` fails (segment count mismatch, DB lock), leave the file at the d
 `enable_converting_imported_videos_to_tv_recordings` for convenience. It governs only recordings
 SageTV *finds* in import directories during a scan; files Librarian relocates keep their MediaFile
 and therefore stay recordings under either value. A plugin reset leaves it untouched.
+UI note: Gemstone/Phoenix flows list recordings and video-library files together, so relocated
+recordings appear next to other media there as-is (verified with *Banjo Playing Deputy*); in the
+default STV / miSageTV they remain under SageTV Recordings.
 
 ## Archive flag policy
 
