@@ -69,6 +69,7 @@ public final class LibrarianPlugin implements sage.SageTVPlugin {
       case Config.WRITE_NFO: return String.valueOf(config.writeNfo());
       case Config.DELAY_MINUTES: return String.valueOf(config.delayMinutes());
       case Config.MULTI_SEGMENT: return config.multiSegment();
+      case Config.FOUND_RECORDINGS: return Config.foundRecordings();
       default: return config.get(setting, "");
     }
   }
@@ -90,6 +91,11 @@ public final class LibrarianPlugin implements sage.SageTVPlugin {
       return;
     }
     if (Config.STATUS.equals(setting)) return;
+    if (Config.FOUND_RECORDINGS.equals(setting)) {
+      Config.setFoundRecordings(value);
+      Log.info("SageTV option '" + Config.CORE_FOUND_RECORDINGS + "' set to " + sage.Sage.getBoolean(Config.CORE_FOUND_RECORDINGS, true));
+      return;
+    }
     config.put(setting, value);
     if (engine != null && (Config.TV_ROOT.equals(setting) || Config.MOVIE_ROOT.equals(setting))) {
       for (String p : engine.validateConfig()) Log.warn("configuration: " + p);
@@ -104,6 +110,7 @@ public final class LibrarianPlugin implements sage.SageTVPlugin {
   @Override
   public String[] getConfigOptions(String setting) {
     if (Config.MULTI_SEGMENT.equals(setting)) return new String[] { Config.MULTI_PARTS, Config.MULTI_SKIP };
+    if (Config.FOUND_RECORDINGS.equals(setting)) return new String[] { Config.FOUND_AS_RECORDINGS, Config.FOUND_AS_VIDEOS };
     return null;
   }
 
@@ -120,7 +127,8 @@ public final class LibrarianPlugin implements sage.SageTVPlugin {
   @Override
   public void resetConfig() {
     for (String s : Config.SETTINGS) {
-      if (!Config.STATUS.equals(s) && !Config.PROCESS_NOW.equals(s)) config.remove(s);
+      // FOUND_RECORDINGS mirrors a core SageTV option; a plugin reset must not change it.
+      if (!Config.STATUS.equals(s) && !Config.PROCESS_NOW.equals(s) && !Config.FOUND_RECORDINGS.equals(s)) config.remove(s);
     }
   }
 }

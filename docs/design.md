@@ -47,6 +47,12 @@ If `setFiles()` fails (segment count mismatch, DB lock), leave the file at the d
 `ExternalID`, the import converts it back into a TV file. This is exactly what users of
 "auto-convert to destination" or SJQ+BMT get today.
 
+## Core option mirrored in Configure
+*SageTV: found recordings count as* (`recordings` | `imported videos`) reads and writes SageTV's own
+`enable_converting_imported_videos_to_tv_recordings` for convenience. It governs only recordings
+SageTV *finds* in import directories during a scan; files Librarian relocates keep their MediaFile
+and therefore stay recordings under either value. A plugin reset leaves it untouched.
+
 ## Archive flag policy
 
 Default **off** for every rule. Relocation changes *where* a file lives, not its lifecycle; the

@@ -30,11 +30,15 @@ final class Config {
   static final String PLEX_TOKEN = "plex_token";
   static final String PLEX_PATH_MAP = "plex_path_map";
   static final String PROCESS_NOW = "process_now";
+  /** Convenience mirror of SageTV's core option (not a Librarian property): how recordings *found* by an import scan are classified. */
+  static final String FOUND_RECORDINGS = "found_recordings";
+  static final String CORE_FOUND_RECORDINGS = "enable_converting_imported_videos_to_tv_recordings";
+  static final String FOUND_AS_RECORDINGS = "recordings", FOUND_AS_VIDEOS = "imported videos";
   static final String STATUS = "status";
 
   static final String[] SETTINGS = {
     ENABLED, DRY_RUN, TV_ROOT, MOVIE_ROOT, HANDLE_FAVORITES, HANDLE_MANUAL, HANDLE_OTHER,
-    ARCHIVE_TV, ARCHIVE_MOVIES, DELAY_MINUTES, SETTLE_SECONDS, MULTI_SEGMENT, WRITE_NFO, SWEEP_ON_START,
+    ARCHIVE_TV, ARCHIVE_MOVIES, DELAY_MINUTES, SETTLE_SECONDS, MULTI_SEGMENT, WRITE_NFO, SWEEP_ON_START, FOUND_RECORDINGS,
     EMBY_URL, EMBY_API_KEY, EMBY_PATH_MAP, PLEX_URL, PLEX_TOKEN, PLEX_PATH_MAP,
     PROCESS_NOW, STATUS
   };
@@ -70,6 +74,15 @@ final class Config {
   boolean archiveMovies() { return getBoolean(ARCHIVE_MOVIES, false); }
   int delayMinutes() { return Math.max(0, getInt(DELAY_MINUTES, 0)); }
   int settleSeconds() { return Math.max(0, getInt(SETTLE_SECONDS, 120)); }
+  /** Reads/writes the core property directly; true = recordings (SageTV default). */
+  static String foundRecordings() {
+    return sage.Sage.getBoolean(CORE_FOUND_RECORDINGS, true) ? FOUND_AS_RECORDINGS : FOUND_AS_VIDEOS;
+  }
+
+  static void setFoundRecordings(String choice) {
+    sage.Sage.putBoolean(CORE_FOUND_RECORDINGS, !FOUND_AS_VIDEOS.equals(choice));
+  }
+
   String multiSegment() { return MULTI_SKIP.equals(get(MULTI_SEGMENT, MULTI_PARTS)) ? MULTI_SKIP : MULTI_PARTS; }
   boolean writeNfo() { return getBoolean(WRITE_NFO, false); }
   boolean sweepOnStart() { return getBoolean(SWEEP_ON_START, false); }
@@ -87,7 +100,7 @@ final class Config {
         return sage.SageTVPlugin.CONFIG_BOOL;
       case DELAY_MINUTES: case SETTLE_SECONDS:
         return sage.SageTVPlugin.CONFIG_INTEGER;
-      case MULTI_SEGMENT:
+      case MULTI_SEGMENT: case FOUND_RECORDINGS:
         return sage.SageTVPlugin.CONFIG_CHOICE;
       case TV_ROOT: case MOVIE_ROOT:
         return sage.SageTVPlugin.CONFIG_DIRECTORY;
@@ -117,6 +130,7 @@ final class Config {
       case DELAY_MINUTES: return "Delay before relocating (minutes)";
       case SETTLE_SECONDS: return "Wait while sidecars change (seconds)";
       case MULTI_SEGMENT: return "Split recordings (several files)";
+      case FOUND_RECORDINGS: return "SageTV: found recordings count as";
       case WRITE_NFO: return "Write .nfo metadata files";
       case SWEEP_ON_START: return "Scan recording folders at startup";
       case EMBY_URL: return "Emby server URL";
@@ -145,6 +159,7 @@ final class Config {
       case DELAY_MINUTES: return "Wait after a recording completes, e.g. for comskip. 0 = right away.";
       case SETTLE_SECONDS: return "Postpone while comskip/other tools are still writing .edl/.log/.txt files. 0 = off.";
       case MULTI_SEGMENT: return "parts: move as '- pt1', '- pt2' (Plex stacks them, Emby shows part 1). skip: leave in place.";
+      case FOUND_RECORDINGS: return "Core SageTV option (Video Library setup). Import-scan finds only; files Librarian moves stay recordings.";
       case WRITE_NFO: return "Write Kodi-style .nfo (title, plot, aired, S/E, genres, cast) from the guide. Needs the NFO reader/agent in Emby/Plex.";
       case SWEEP_ON_START: return "When SageTV starts, queue matching recordings still in the recording folders.";
       case EMBY_URL: return "e.g. http://emby:8096. Empty = no Emby notifications.";
