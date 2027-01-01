@@ -15,9 +15,11 @@ final class Planner {
     if (Sage.bool("IsFileCurrentlyRecording", mf)) throw new Skip("still recording");
     File[] files = mf.getFiles();
     if (files == null || files.length == 0) throw new Skip("no files");
-    if (files.length > 1) throw new Skip("multi-segment recording (" + files.length + " segments); policy not implemented yet");
+    if (files.length > 1 && Config.MULTI_SKIP.equals(config.multiSegment())) {
+      throw new Skip("multi-segment recording (" + files.length + " segments); policy is skip");
+    }
     File source = files[0];
-    if (!source.isFile()) throw new Skip("source file missing: " + source);
+    for (File f : files) if (!f.isFile()) throw new Skip("source file missing: " + f);
 
     Object airing = Sage.call("GetMediaFileAiring", mf);
     Object show = airing; // Show API functions accept an Airing
@@ -79,11 +81,20 @@ final class Planner {
             Names.datedEpisodeFileName(title, when, episodeTitle, ext));
       }
     }
-    if (dest.exists()) {
-      int airingId = Sage.integer("GetAiringID", airing);
-      dest = new File(dest.getParentFile(), Names.withSuffix(dest.getName(), " - " + airingId));
-      if (dest.exists()) throw new Skip("destination already exists: " + dest);
+    File[] dests = new File[files.length];
+    for (int attempt = 0; attempt < 2; attempt++) {
+      boolean clash = false;
+      for (int i = 0; i < files.length; i++) {
+        String name = files.length == 1 ? dest.getName() : Names.withSuffix(dest.getName(), " - pt" + (i + 1));
+        dests[i] = new File(dest.getParentFile(), name);
+        clash |= dests[i].exists();
+      }
+      if (!clash) return new Plan(kind, files, dests, archive);
+      if (attempt == 0) {
+        int airingId = Sage.integer("GetAiringID", airing);
+        dest = new File(dest.getParentFile(), Names.withSuffix(dest.getName(), " - " + airingId));
+      }
     }
-    return new Plan(kind, source, dest, archive);
+    throw new Skip("destination already exists: " + dests[0]);
   }
 }

@@ -10,8 +10,9 @@ cd "$(dirname "$0")"
 : "${SAGE_API:?set SAGE_API=http://host:port/sagex/api}"
 : "${SAGE_API_AUTH:?set SAGE_API_AUTH=user:pass}"
 
+rm -rf build/dist
 ./gradlew --no-daemon -q test manifest
-zip=$(ls build/dist/librarian-*.zip | head -1)
+zip=build/dist/$(grep -o 'librarian-[0-9.]*\.zip' build/dist/librarian-dev.xml | head -1)
 ssh "$SAGE_SSH" "mkdir -p '$SAGE_SERVER_DIR/SageTVPluginsDev.d/packages'"
 scp -q "$zip" "$SAGE_SSH:$SAGE_SERVER_DIR/SageTVPluginsDev.d/packages/"
 scp -q build/dist/librarian-dev.xml "$SAGE_SSH:$SAGE_SERVER_DIR/SageTVPluginsDev.d/librarian-dev.xml"

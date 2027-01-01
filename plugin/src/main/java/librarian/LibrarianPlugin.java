@@ -5,7 +5,7 @@ import java.util.Map;
 
 /** SageTV plugin entry point (id "librarian"). */
 public final class LibrarianPlugin implements sage.SageTVPlugin {
-  private static final String[] EVENTS = { "RecordingCompleted", "RecordingStopped" };
+  private static final String[] EVENTS = { "RecordingCompleted", "RecordingStopped", "MediaFileRemoved" };
 
   private final sage.SageTVPluginRegistry registry;
   private final Config config = new Config();
@@ -43,7 +43,9 @@ public final class LibrarianPlugin implements sage.SageTVPlugin {
   public void sageEvent(String eventName, @SuppressWarnings("rawtypes") Map eventVars) {
     if (engine == null || !config.enabled()) return;
     Object mf = eventVars == null ? null : eventVars.get("MediaFile");
-    if (mf instanceof sage.MediaFile) engine.enqueue((sage.MediaFile) mf, eventName);
+    if (!(mf instanceof sage.MediaFile)) return;
+    if ("MediaFileRemoved".equals(eventName)) engine.removed((sage.MediaFile) mf);
+    else engine.enqueue((sage.MediaFile) mf, eventName);
   }
 
   @Override
@@ -65,6 +67,7 @@ public final class LibrarianPlugin implements sage.SageTVPlugin {
       case Config.ARCHIVE_MOVIES: return String.valueOf(config.archiveMovies());
       case Config.SWEEP_ON_START: return String.valueOf(config.sweepOnStart());
       case Config.DELAY_MINUTES: return String.valueOf(config.delayMinutes());
+      case Config.MULTI_SEGMENT: return config.multiSegment();
       default: return config.get(setting, "");
     }
   }
@@ -99,6 +102,7 @@ public final class LibrarianPlugin implements sage.SageTVPlugin {
 
   @Override
   public String[] getConfigOptions(String setting) {
+    if (Config.MULTI_SEGMENT.equals(setting)) return new String[] { Config.MULTI_PARTS, Config.MULTI_SKIP };
     return null;
   }
 

@@ -66,6 +66,36 @@ final class Engine {
     schedule(id, due);
   }
 
+  /**
+   * SageTV removed a media file (keep-at-most, disk space, user delete, lost file). If it lived in
+   * one of our library folders, tell Emby/Plex so the stale entry disappears.
+   */
+  void removed(sage.MediaFile mf) {
+    File[] files;
+    try {
+      files = mf.getFiles();
+    } catch (RuntimeException e) {
+      return;
+    }
+    if (files == null || files.length == 0 || executor == null) return;
+    final File first = files[0];
+    boolean ours = false;
+    for (String root : new String[] { config.tvRoot(), config.movieRoot() }) {
+      if (!root.isEmpty() && PathMap.isSameOrUnder(first, new File(root))) ours = true;
+    }
+    synchronized (this) {
+      dequeue(Sage.integer("GetMediaFileID", mf));
+    }
+    if (!ours) return;
+    Log.info("SageTV removed relocated recording " + first + "; notifying Emby/Plex");
+    executor.schedule(() -> {
+      for (File f : files) {
+        for (File[] pair : Mover.sidecars(f, f)) Mover.removeQuietly(pair[0]);
+      }
+      notifier.filesRemoved(files);
+    }, 5, TimeUnit.SECONDS);
+  }
+
   /** Queues every completed recording in a recording directory that the rules would relocate. */
   synchronized void sweep() {
     if (executor == null) return;
@@ -143,29 +173,37 @@ final class Engine {
 
   private void relocate(sage.MediaFile mf, Plan plan) {
     Log.info("relocating " + plan);
-    Mover.Method how;
-    try {
-      how = Mover.place(plan.source, plan.destination);
-    } catch (java.io.IOException e) {
-      throw new RuntimeException("could not place file at " + plan.destination + ": " + e.getMessage(), e);
+    File root = new File(plan.kind == Plan.Kind.MOVIE ? config.movieRoot() : config.tvRoot());
+    List<Mover.Method> how = new ArrayList<>();
+    for (int i = 0; i < plan.sources.length; i++) {
+      try {
+        how.add(Mover.place(plan.sources[i], plan.destinations[i]));
+      } catch (java.io.IOException e) {
+        for (int j = 0; j < i; j++) Mover.removeQuietly(plan.destinations[j]);
+        Mover.pruneEmptyDirs(plan.destinations[0], root);
+        throw new RuntimeException("could not place file at " + plan.destinations[i] + ": " + e.getMessage(), e);
+      }
     }
-    if (!Relinker.relink(mf, plan.destination)) {
-      Mover.removeQuietly(plan.destination);
-      Mover.pruneEmptyDirs(plan.destination, new File(plan.kind == Plan.Kind.MOVIE ? config.movieRoot() : config.tvRoot()));
+    if (!Relinker.relink(mf, plan.destinations)) {
+      for (File d : plan.destinations) Mover.removeQuietly(d);
+      Mover.pruneEmptyDirs(plan.destinations[0], root);
       throw new RuntimeException("SageTV refused to relink the recording (see FAILED in MediaFile.setFiles above)");
     }
-    File leftover = new File(plan.source.getPath() + ".delete");
-    if (leftover.exists()) Mover.removeQuietly(leftover);
     int sidecars = 0;
-    for (File[] pair : Mover.sidecars(plan.source, plan.destination)) {
-      if (Mover.moveSidecar(pair[0], pair[1])) sidecars++;
+    for (int i = 0; i < plan.sources.length; i++) {
+      File leftover = new File(plan.sources[i].getPath() + ".delete");
+      if (leftover.exists()) Mover.removeQuietly(leftover);
+      for (File[] pair : Mover.sidecars(plan.sources[i], plan.destinations[i])) {
+        if (Mover.moveSidecar(pair[0], pair[1])) sidecars++;
+      }
     }
     if (plan.archive) {
       Sage.call("MoveFileToLibrary", mf);
     }
-    Log.info("relocated via " + how + (sidecars > 0 ? " with " + sidecars + " sidecar(s)" : "") + ": " + plan.destination);
-    status("Relocated " + Log.now() + ": " + plan.destination);
-    notifier.fileAdded(plan.destination);
+    Log.info("relocated via " + how + (sidecars > 0 ? " with " + sidecars + " sidecar(s)" : "") + ": " + plan.destination()
+        + (plan.multiSegment() ? " (+" + (plan.sources.length - 1) + " part(s))" : ""));
+    status("Relocated " + Log.now() + ": " + plan.destination());
+    for (File d : plan.destinations) notifier.fileAdded(d);
   }
 
   private synchronized void dequeue(int id) {

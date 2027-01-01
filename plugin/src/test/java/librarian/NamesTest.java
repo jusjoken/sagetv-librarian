@@ -10,8 +10,10 @@ import org.junit.Test;
 public class NamesTest {
   @Test
   public void sanitizesPathComponents() {
-    assertEquals("Whats Up Doc", Names.sanitize("What's Up: Doc?".replace("'", "")));
-    assertEquals("AB", Names.sanitize("A/B\\"));
+    assertEquals("Whats Up - Doc", Names.sanitize("What's Up: Doc?".replace("'", "")));
+    assertEquals("The Librarian III - The Curse", Names.sanitize("The Librarian III: The Curse"));
+    assertEquals("Face - Off", Names.sanitize("Face/Off"));
+    assertEquals("A - B", Names.sanitize("A/B\\"));
     assertEquals("Title", Names.sanitize("  Title...  "));
     assertEquals("CON_", Names.sanitize("CON"));
     assertEquals("a b", Names.sanitize("a\t\tb"));

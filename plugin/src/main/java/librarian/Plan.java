@@ -7,20 +7,29 @@ final class Plan {
   enum Kind { TV, MOVIE }
 
   final Kind kind;
-  final File source;
-  final File destination;
+  /** One entry per SageTV segment; sources[i] is relocated to destinations[i]. */
+  final File[] sources;
+  final File[] destinations;
   final boolean archive;
 
-  Plan(Kind kind, File source, File destination, boolean archive) {
+  Plan(Kind kind, File[] sources, File[] destinations, boolean archive) {
     this.kind = kind;
-    this.source = source;
-    this.destination = destination;
+    this.sources = sources;
+    this.destinations = destinations;
     this.archive = archive;
   }
 
+  File source() { return sources[0]; }
+  File destination() { return destinations[0]; }
+  boolean multiSegment() { return sources.length > 1; }
+
   @Override
   public String toString() {
-    return kind + " " + source + " -> " + destination + (archive ? " (archive)" : "");
+    StringBuilder sb = new StringBuilder(kind.toString());
+    for (int i = 0; i < sources.length; i++) {
+      sb.append(i == 0 ? " " : "; ").append(sources[i]).append(" -> ").append(destinations[i]);
+    }
+    return sb.append(archive ? " (archive)" : "").toString();
   }
 }
 

@@ -17,6 +17,9 @@ final class Config {
   static final String ARCHIVE_TV = "archive_tv";
   static final String ARCHIVE_MOVIES = "archive_movies";
   static final String DELAY_MINUTES = "delay_minutes";
+  static final String MULTI_SEGMENT = "multi_segment";
+  static final String MULTI_SKIP = "skip";
+  static final String MULTI_PARTS = "parts";
   static final String SWEEP_ON_START = "sweep_on_start";
   static final String EMBY_URL = "emby_url";
   static final String EMBY_API_KEY = "emby_api_key";
@@ -29,7 +32,7 @@ final class Config {
 
   static final String[] SETTINGS = {
     ENABLED, DRY_RUN, TV_ROOT, MOVIE_ROOT, HANDLE_FAVORITES, HANDLE_MANUAL, HANDLE_OTHER,
-    ARCHIVE_TV, ARCHIVE_MOVIES, DELAY_MINUTES, SWEEP_ON_START,
+    ARCHIVE_TV, ARCHIVE_MOVIES, DELAY_MINUTES, MULTI_SEGMENT, SWEEP_ON_START,
     EMBY_URL, EMBY_API_KEY, EMBY_PATH_MAP, PLEX_URL, PLEX_TOKEN, PLEX_PATH_MAP,
     PROCESS_NOW, STATUS
   };
@@ -64,6 +67,7 @@ final class Config {
   boolean archiveTv() { return getBoolean(ARCHIVE_TV, false); }
   boolean archiveMovies() { return getBoolean(ARCHIVE_MOVIES, false); }
   int delayMinutes() { return Math.max(0, getInt(DELAY_MINUTES, 0)); }
+  String multiSegment() { return MULTI_SKIP.equals(get(MULTI_SEGMENT, MULTI_PARTS)) ? MULTI_SKIP : MULTI_PARTS; }
   boolean sweepOnStart() { return getBoolean(SWEEP_ON_START, false); }
   String embyUrl() { return get(EMBY_URL, "").trim(); }
   String embyApiKey() { return get(EMBY_API_KEY, "").trim(); }
@@ -79,6 +83,8 @@ final class Config {
         return sage.SageTVPlugin.CONFIG_BOOL;
       case DELAY_MINUTES:
         return sage.SageTVPlugin.CONFIG_INTEGER;
+      case MULTI_SEGMENT:
+        return sage.SageTVPlugin.CONFIG_CHOICE;
       case TV_ROOT: case MOVIE_ROOT:
         return sage.SageTVPlugin.CONFIG_DIRECTORY;
       case EMBY_API_KEY: case PLEX_TOKEN:
@@ -102,6 +108,7 @@ final class Config {
       case ARCHIVE_TV: return "Archive relocated TV episodes";
       case ARCHIVE_MOVIES: return "Archive relocated movies";
       case DELAY_MINUTES: return "Delay after recording completes (minutes)";
+      case MULTI_SEGMENT: return "Multi-segment recordings";
       case SWEEP_ON_START: return "Scan recording folders at startup";
       case EMBY_URL: return "Emby server URL";
       case EMBY_API_KEY: return "Emby API key";
@@ -122,6 +129,7 @@ final class Config {
       case MOVIE_ROOT: return "Root of the Emby/Plex movie library, as seen by SageTV. Movies go to <root>/Title (Year)/Title (Year).ext.";
       case HANDLE_OTHER: return "Recordings that are neither favorites nor manual recordings. Usually left off.";
       case ARCHIVE_TV: case ARCHIVE_MOVIES: return "Marks relocated files as archived: never auto-deleted and exempt from keep-at-most. Note SageTV turns an un-archived recording into a manual recording, so this is effectively one-way.";
+      case MULTI_SEGMENT: return "Recordings SageTV split into several files (tuner halt, restart): 'parts' relocates them as '... - pt1', '... - pt2' (Plex stacks them; Emby shows them as versions of one episode); 'skip' leaves them in the recording folder.";
       case DELAY_MINUTES: return "Wait this long after a recording completes before relocating it (e.g. to let comskip finish).";
       case SWEEP_ON_START: return "At startup, queue every completed recording still sitting in a recording directory that matches the rules above.";
       case EMBY_URL: return "e.g. http://emby:8096 - leave empty to disable Emby notifications.";

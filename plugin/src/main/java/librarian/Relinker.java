@@ -26,15 +26,15 @@ final class Relinker {
   }
 
   /**
-   * Swaps the MediaFile's single segment for destination. On success SageTV renames the old file to
+   * Swaps the MediaFile's segments for destinations (same count). On success SageTV renames the old file to
    * .delete and removes it. Returns false (and restores the directory field) if the core refused.
    */
-  static boolean relink(sage.MediaFile mf, File destination) {
+  static boolean relink(sage.MediaFile mf, File[] destinations) {
     String previousDir = mf.getVideoDirectory();
-    setVideoDirectory(mf, destination.getParentFile().getAbsolutePath());
+    setVideoDirectory(mf, destinations[0].getParentFile().getAbsolutePath());
     boolean ok;
     try {
-      ok = mf.setFiles(new File[] { destination });
+      ok = mf.setFiles(destinations.clone());
     } catch (RuntimeException e) {
       Log.error("setFiles threw", e);
       ok = false;

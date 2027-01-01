@@ -27,9 +27,9 @@ final class Notifier {
     notifyPlex(file.getParentFile().getAbsolutePath());
   }
 
-  void fileRemoved(java.io.File file) {
-    notifyEmby(file.getAbsolutePath(), "Deleted");
-    notifyPlex(file.getParentFile().getAbsolutePath());
+  void filesRemoved(java.io.File[] files) {
+    for (java.io.File f : files) notifyEmby(f.getAbsolutePath(), "Deleted");
+    notifyPlex(files[0].getParentFile().getAbsolutePath());
   }
 
   private void notifyEmby(String sagePath, String updateType) {

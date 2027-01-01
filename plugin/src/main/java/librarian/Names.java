@@ -20,7 +20,8 @@ final class Names {
   /** Makes a string safe as a single path component on Windows and POSIX. */
   static String sanitize(String s) {
     if (s == null) return "";
-    String out = ILLEGAL.matcher(s).replaceAll("");
+    String out = s.replaceAll("\\s*:\\s*", " - ").replaceAll("\\s*/\\s*", " - ");
+    out = ILLEGAL.matcher(out).replaceAll("");
     out = CONTROL.matcher(out).replaceAll(" ");
     out = out.replace('\u00a0', ' ');
     out = MULTI_SPACE.matcher(out).replaceAll(" ").trim();
