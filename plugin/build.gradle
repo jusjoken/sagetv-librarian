@@ -26,7 +26,8 @@ dependencies {
 }
 
 jar {
-  archiveBaseName = 'librarian'
+  // Fixed jar name so SageTV upgrades replace it in place instead of leaving the old jar in JARs/.
+  archiveFileName = 'librarian.jar'
   manifest {
     attributes 'Implementation-Title': 'SageTV Librarian', 'Implementation-Version': project.version
   }
