@@ -34,6 +34,11 @@
 - [x] NFO writing option (0.1.7; Emby reads plot/genres from it)
 - [x] Windows SageTV (VM) install test: 49 relocations via NTFS hard links
 - [ ] Orphan sidecars for deleted segments (match by airing-id base, not per segment)
+- [x] Pre-1900 air dates/years treated as unknown (0.1.9; XMLTV imports produced `0001-01-01` names)
+- [x] Fixed `librarian.jar` package name; CI + tag-driven release workflow (zip, md5, `librarian.xml`)
+- [ ] Guide drift: IPTV (Pluto) re-imports can change a recorded airing's episode after Librarian
+      named the file (three cases seen). The IPTV tuner now drops past programmes from its guide;
+      consider an optional "re-sync names when SageTV's metadata changes" pass later.
 - [ ] "adopt existing" pass (row 12) — discussed; likely out of v1
 - [ ] Windows path handling; docs for users; plugin repository submission (OpenSageTV plugin manifest)
 

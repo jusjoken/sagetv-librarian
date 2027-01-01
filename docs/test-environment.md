@@ -243,3 +243,15 @@ mmc/encoders/<id>/video_encoding_params=Great
   (`Show-<id>-0.mpg.properties` when only `-1.mpg` was left) — sidecar matching is per segment.
 - Operational notes: `Global.Exit()` via sagex shuts SageTV down cleanly (properties saved);
   start it again with a one-off scheduled task (principal WIN10DEV\Birch, Interactive, Highest).
+
+### 2027-01-01 (afternoon) — IPTV-sourced recordings
+- Relocations of H.264/AAC `.ts` recordings from the IPTV tuner (Pluto, Roku) work like any other;
+  multi-segment recordings land as `pt1…ptN`, same-day daily shows get an airing-id suffix
+  (`The Bold and the Beautiful - 2027-01-01 - 292043.ts`).
+- Three Pluto recordings later showed a different episode in SageTV than in the file name/NFO:
+  the guide re-import rewrote the recorded slot (schedule drift). Not a Librarian defect; the
+  tuner side now keeps past programmes out of the guide. Emby/Plex playback of all relocated
+  IPTV files was fine; the Vibe web client failed only on a file with backward PTS jumps
+  (fixed in the tuner, 0.1.7).
+- A Fresh Prince recording was filed as `(0001)/Season 0001/0001-01-01` — air date of year 0001
+  from the importer; fixed in 0.1.9 (`Names.isRealDate`/`plausibleYear`).
