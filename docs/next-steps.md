@@ -32,7 +32,9 @@
 - [x] Multi-segment policy (`parts`/`skip`, D13)
 - [x] Comskip ordering: Commercial Detector API wait + sidecar settle (0.1.6)
 - [x] NFO writing option (0.1.7; Emby reads plot/genres from it)
-- [ ] Windows SageTV (VM) install test; "adopt existing" pass (row 12)
+- [x] Windows SageTV (VM) install test: 49 relocations via NTFS hard links
+- [ ] Orphan sidecars for deleted segments (match by airing-id base, not per segment)
+- [ ] "adopt existing" pass (row 12) — discussed; likely out of v1
 - [ ] Windows path handling; docs for users; plugin repository submission (OpenSageTV plugin manifest)
 
 ## Open design questions to settle while implementing

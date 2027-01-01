@@ -44,12 +44,14 @@ task manifest(dependsOn: pluginZip) {
     def zip = pluginZip.archiveFile.get().asFile
     def md5 = java.security.MessageDigest.getInstance('MD5').digest(zip.bytes).encodeHex().toString()
     def date = new Date().format('yyyy.MM.dd')
-    def out = file("$buildDir/dist/librarian-dev.xml")
-    out.text = file('manifest/librarian-dev.xml.template').text
-        .replace('@VERSION@', project.version.toString())
-        .replace('@MD5@', md5)
-        .replace('@DATE@', date)
-        .replace('@ZIP@', zip.name)
-    println "Wrote ${out}"
+    def bases = [ 'librarian-dev.xml': 'file:///opt/sagetv/server/SageTVPluginsDev.d/packages/',
+                  'librarian-dev-windows.xml': 'file:///C:/Program%20Files/SageTV/SageTV/SageTVPluginsDev.d/packages/' ]
+    bases.each { name, base ->
+      def out = file("$buildDir/dist/$name")
+      out.text = file('manifest/librarian-dev.xml.template').text
+          .replace('@VERSION@', project.version.toString()).replace('@MD5@', md5)
+          .replace('@DATE@', date).replace('@LOCATION@', base + zip.name)
+      println "Wrote ${out}"
+    }
   }
 }

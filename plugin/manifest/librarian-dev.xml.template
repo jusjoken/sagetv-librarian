@@ -19,7 +19,7 @@
     <ImplementationClass>librarian.LibrarianPlugin</ImplementationClass>
     <Package>
       <PackageType>JAR</PackageType>
-      <Location>file:///opt/sagetv/server/SageTVPluginsDev.d/packages/@ZIP@</Location>
+      <Location>@LOCATION@</Location>
       <MD5>@MD5@</MD5>
     </Package>
   </SageTVPlugin>

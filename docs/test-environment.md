@@ -231,3 +231,15 @@ mmc/encoders/<id>/video_encoding_params=Great
   `manifest/`); provider `IPTV` id 310 from `iptvtuner.xmltv.properties`.
 - Quirk: resetting a provider's `expanded_until` only works while SageTV is stopped (in-memory
   EPG state is written back on shutdown).
+
+### Windows (SageTV 9.2.19, Win10 VM, 2027-01-01)
+- Librarian 0.1.8 installed from a dev manifest with a `file:///C:/Program%20Files/...` package
+  URL (build now emits `librarian-dev-windows.xml`). Roots `C:/TestMedia/TV`, `C:/TestMedia/Movies`
+  (forward slashes: backslashes are eaten when set through `EvaluateExpression`).
+- *Process now* relocated **49** existing favorite recordings (Charmed, The Nanny) in ~1 s, all
+  via **NTFS hard links**, sidecars renamed, into existing/new show folders; a manual (timed)
+  recording was correctly skipped with `handle_manual` off. No errors.
+- Observation: orphan sidecars remain for segments that no longer exist
+  (`Show-<id>-0.mpg.properties` when only `-1.mpg` was left) — sidecar matching is per segment.
+- Operational notes: `Global.Exit()` via sagex shuts SageTV down cleanly (properties saved);
+  start it again with a one-off scheduled task (principal WIN10DEV\Birch, Interactive, Highest).
