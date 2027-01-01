@@ -74,3 +74,10 @@ SageTV on the LAN can pick them up.
 keeping the MediaFile. Relocating them as `… - pt1`, `… - pt2` keeps SageTV playback seamless,
 Plex stacks the parts into one episode, Emby shows the first part. `skip` (leave in the recording
 folder) is the alternative; silently never appearing in Emby/Plex was judged the worse surprise.
+
+## D14 — Real streams for the soak test come from a new IPTV encoder, not OpenDCT
+OpenDCT's generic HTTP device needs hand-edited properties, has no M3U support and is in
+maintenance mode. `sagetv-iptv-encoder` (own repo, derived from the test encoder) takes an M3U or
+an XMLTV + URL template, keeps channel numbers stable, records with ffmpeg through a pipe so
+stream hiccups never halt a SageTV recording, and serves a numbered guide for the XMLTV import
+plugin. It doubles as a user-facing plugin later.

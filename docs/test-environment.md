@@ -12,6 +12,7 @@ Generic version. Concrete IPs/ports/pools for the author's box are in git-ignore
 | Container | Image | Host ports | Mounts |
 |---|---|---|---|
 | `sagetv-test` | `sagetvopen/sagetv-server-java11` | web 8180→8080, server 42124→42024, 7918→7818 | `<share>/appdata/sagetv-test`→`/opt/sagetv`; `<share>/recordings`→`/var/tv`; `<share>/media`→`/var/media` |
+| `sagetv-iptv-encoder` | `ghcr.io/jusjoken/sagetv-iptv-encoder:latest` (Pluto TV CA via `i.mjh.nz` guide + `jmp2.uk` URL template) | 9010, 9011, web 9090→9080 | `<share>/recordings`→`/sagetest/recordings`; state in `<share>/appdata/iptv-encoder` |
 | `emby-test` | `linuxserver/emby:<same tag as live>` | 8196→8096 | `<share>/appdata/emby-test`→`/config`; `<share>/media/TV`→`/data/tvshows`; `<share>/media/Movies`→`/data/movies` |
 | `plex-test` | `linuxserver/plex` | 33400→32400 (avoid 32401: live Plex binds it on localhost; don't map 1900/32410-14/32469) | `<share>/appdata/plex-test`→`/config`; `<share>/media/TV`→`/tv`; `<share>/media/Movies`→`/movies`; `VERSION=docker`, `PLEX_CLAIM` |
 | `sagetv-test-encoder` | `ghcr.io/jusjoken/sagetv-test-encoder:latest` (`PORTS=9000,9001`, one process, two tuners) | 9000, 9001 | `<share>/recordings`→`/var/tv` (same path as sagetv-test) |
@@ -209,3 +210,15 @@ mmc/encoders/<id>/video_encoding_params=Great
   reflection, and a generic "postpone while any sidecar changed in the last N s" rule (default
   120 s) → `postponing …: …properties changed 29 s ago` twice, then relocation with
   `.edl .txt .log .properties`. Startup processing now waits 90 s for SageTV's own verification.
+
+### Real streams (2026-12-31, sagetv-iptv-encoder 0.1.0)
+- Two IPTV tuners registered by properties (`IPTV Tuner 1/2` → 9010/9011); XMLTV import plugin 3.1
+  sideloaded (`JARs/XMLTVImportPlugin.jar`, `xmltv.properties`, `xmltv_IPTV.xmltv.properties`,
+  `epg/epg_import_plugin=xmltv.XMLTVImportPlugin`); lineup "IPTV" assigned with
+  `ConfigureInputForEPGDataLineup` — coexists with the Schedules Direct lineup on the fake tuners.
+- 257 Pluto CA channels with guide data; a 3-minute timed recording on channel 3 →
+  `MPEG2-TS[H.264 16:9 720p@30fps, AAC@48kHz Stereo]` recognised by SageTV, comskip ran,
+  Librarian relocated it (hard link, 4 sidecars), Emby/Plex notified.
+- Found and fixed in Librarian 0.1.8: XMLTV-imported programmes without a date carry an
+  epoch-zero original air date and year "1970"; `Names.isRealDate` now treats dates within two
+  days of the epoch as unknown (negative epochs, e.g. 1963, remain valid).

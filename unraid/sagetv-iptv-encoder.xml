@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>sagetv-iptv-encoder</Name>
+  <Repository>ghcr.io/jusjoken/sagetv-iptv-encoder:latest</Repository>
+  <Registry>https://github.com/jusjoken/sagetv-iptv-encoder/pkgs/container/sagetv-iptv-encoder</Registry>
+  <Network>bridge</Network>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/jusjoken/sagetv-iptv-encoder/issues</Support>
+  <Project>https://github.com/jusjoken/sagetv-iptv-encoder</Project>
+  <Overview>IPTV network encoder for SageTV: records HTTP/HLS streams from an M3U playlist (or from an XMLTV channel list + URL template) with ffmpeg, one tuner per port, and serves the guide with matching channel numbers at /epg.xml for SageTV's XMLTV import plugin. Mount the recording directory at the SAME container path SageTV uses. Add tuners in SageTV as [unraid-ip]:[port] with network_encoder_discovery=false. Run as SageTV's user (Extra Parameters --user PUID:PGID).</Overview>
+  <Category>MediaServer:Video</Category>
+  <WebUI>http://[IP]:[PORT:9080]/</WebUI>
+  <Icon>https://raw.githubusercontent.com/OpenSageTV/sagetv-dockers/master/resources/SageTVOS_icon.png</Icon>
+  <ExtraParams>--user 99:100</ExtraParams>
+  <Config Name="Tuner port 1" Target="9010" Default="9010" Mode="tcp" Description="" Type="Port" Display="always" Required="true" Mask="false">9010</Config>
+  <Config Name="Tuner port 2" Target="9011" Default="9011" Mode="tcp" Description="" Type="Port" Display="always" Required="false" Mask="false">9011</Config>
+  <Config Name="Web / EPG port" Target="9080" Default="9080" Mode="tcp" Description="" Type="Port" Display="always" Required="true" Mask="false">9080</Config>
+  <Config Name="Recording directory" Target="/var/tv" Default="" Mode="rw" Description="SageTV's recording directory, at the same container path SageTV uses" Type="Path" Display="always" Required="true" Mask="false"></Config>
+  <Config Name="State" Target="/state" Default="/mnt/user/appdata/sagetv-iptv-encoder" Mode="rw" Description="Persisted channel numbers" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/sagetv-iptv-encoder</Config>
+  <Config Name="M3U" Target="M3U" Default="" Mode="" Description="Playlist URL or file (tvg-id, optional tvg-chno)" Type="Variable" Display="always" Required="false" Mask="false"></Config>
+  <Config Name="XMLTV" Target="XMLTV" Default="" Mode="" Description="XMLTV guide URL or file (.xml or .xml.gz)" Type="Variable" Display="always" Required="false" Mask="false"></Config>
+  <Config Name="URL_TEMPLATE" Target="URL_TEMPLATE" Default="" Mode="" Description="Instead of M3U: stream URL per guide channel id, e.g. https://jmp2.uk/plu-{id}.m3u8" Type="Variable" Display="always" Required="false" Mask="false"></Config>
+  <Config Name="PORTS" Target="PORTS" Default="9010,9011" Mode="" Description="Comma-separated tuner ports (must match the port mappings)" Type="Variable" Display="always" Required="true" Mask="false">9010,9011</Config>
+  <Config Name="RECORDING_DIR" Target="RECORDING_DIR" Default="/var/tv" Mode="" Description="" Type="Variable" Display="advanced" Required="true" Mask="false">/var/tv</Config>
+  <Config Name="MAPPINGS" Target="MAPPINGS" Default="" Mode="" Description="Optional prefix=dir rewrites, ';' separated" Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="FIRST_CHANNEL" Target="FIRST_CHANNEL" Default="1" Mode="" Description="First channel number for channels without tvg-chno" Type="Variable" Display="advanced" Required="false" Mask="false">1</Config>
+  <Config Name="MAX_HEIGHT" Target="MAX_HEIGHT" Default="1080" Mode="" Description="Highest HLS variant to record" Type="Variable" Display="advanced" Required="false" Mask="false">1080</Config>
+  <Config Name="AUDIO" Target="AUDIO" Default="copy" Mode="" Description="copy, ac3, mp2 or aac" Type="Variable" Display="advanced" Required="false" Mask="false">copy</Config>
+  <Config Name="REFRESH_HOURS" Target="REFRESH_HOURS" Default="6" Mode="" Description="Playlist/guide refresh interval" Type="Variable" Display="advanced" Required="false" Mask="false">6</Config>
+</Container>

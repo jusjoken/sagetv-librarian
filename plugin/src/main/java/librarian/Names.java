@@ -91,6 +91,11 @@ final class Names {
     return movieFolderName(title, year) + ext;
   }
 
+  /** False for 0 and for values within two days of the epoch, which guide importers use for "unknown". */
+  static boolean isRealDate(long millis) {
+    return Math.abs(millis) > 2L * 24 * 3600 * 1000;
+  }
+
   /** ".ts", ".mpg", ... including the dot; empty if none. */
   static String extension(File f) {
     String n = f.getName();

@@ -23,6 +23,11 @@
 - [x] Event path confirmed 2026-12-31 14:30: recording ended → queued → relocated in 4 s → Emby 204 / Plex 200 → both show S03E18. v0.1.1: complete recordings act on `RecordingCompleted` (posted after metadata embedding); `RecordingStopped` only for partials with a 60 s grace
 - [x] Test matrix rows 1–11, 13, 14 run (see test-environment.md results log); open: 12
 
+## Real content / soak
+- [x] `sagetv-iptv-encoder` (separate repo) records Pluto TV CA with guide data into the test server
+- [ ] Let favorites on IPTV channels record for a few days; review Librarian log, Emby/Plex matching, playback in SageTV/Emby/Plex
+- [ ] IPTV encoder v0.2: discovery/`PROPERTIES`, `AUTOINFOSCAN` channel list, optional audio transcode test (SageTV clients with AAC), Windows run
+
 ## Phase 3
 - [x] Multi-segment policy (`parts`/`skip`, D13)
 - [x] Comskip ordering: Commercial Detector API wait + sidecar settle (0.1.6)

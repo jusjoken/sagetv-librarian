@@ -34,6 +34,14 @@ public class NamesTest {
   }
 
   @Test
+  public void epochDatesAreNotRealDates() {
+    assertFalse(Names.isRealDate(0));
+    assertFalse(Names.isRealDate(6 * 3600 * 1000L));
+    assertTrue(Names.isRealDate(-219776400000L));
+    assertTrue(Names.isRealDate(1798740000000L));
+  }
+
+  @Test
   public void datedNamesUseLocalDate() {
     TimeZone tz = TimeZone.getDefault();
     try {

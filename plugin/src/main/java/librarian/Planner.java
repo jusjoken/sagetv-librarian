@@ -21,8 +21,9 @@ final class Planner {
     i.season = Sage.integer("GetShowSeasonNumber", airing);
     i.episode = Sage.integer("GetShowEpisodeNumber", airing);
     i.airedMillis = Sage.longValue("GetOriginalAiringDate", airing);
-    if (i.airedMillis <= 0) i.airedMillis = Sage.longValue("GetAiringStartTime", airing);
+    if (!Names.isRealDate(i.airedMillis)) i.airedMillis = Sage.longValue("GetAiringStartTime", airing);
     i.year = Sage.string("GetShowYear", airing).trim();
+    if ("1970".equals(i.year) && !Names.isRealDate(Sage.longValue("GetOriginalAiringDate", airing))) i.year = "";
     i.runtimeMinutes = (int) (Sage.longValue("GetAiringDuration", airing) / 60000L);
     i.externalId = Sage.string("GetShowExternalID", airing);
     i.genres = new java.util.ArrayList<>();
@@ -98,6 +99,12 @@ final class Planner {
     if (title.trim().isEmpty()) title = Sage.string("GetAiringTitle", airing);
     if (Names.sanitize(title).isEmpty()) throw new Skip("recording has no usable title");
     String year = Sage.string("GetShowYear", show).trim();
+    long oad = Sage.longValue("GetOriginalAiringDate", show);
+    // Some guide importers (XMLTV) hand SageTV an epoch-zero air date and a derived year of 1970.
+    if (!Names.isRealDate(oad)) {
+      oad = 0;
+      if ("1970".equals(year)) year = "";
+    }
     String ext = Names.extension(source);
 
     File dest;
@@ -114,8 +121,7 @@ final class Planner {
         dest = new File(new File(showFolder, Names.seasonFolderName(season)),
             Names.episodeFileName(title, season, episode, episodeTitle, ext));
       } else {
-        long when = Sage.longValue("GetOriginalAiringDate", show);
-        if (when <= 0) when = Sage.longValue("GetAiringStartTime", airing);
+        long when = oad != 0 ? oad : Sage.longValue("GetAiringStartTime", airing);
         dest = new File(new File(showFolder, Names.seasonFolderNameForDate(when)),
             Names.datedEpisodeFileName(title, when, episodeTitle, ext));
       }
