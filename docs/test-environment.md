@@ -222,3 +222,12 @@ mmc/encoders/<id>/video_encoding_params=Great
 - Found and fixed in Librarian 0.1.8: XMLTV-imported programmes without a date carry an
   epoch-zero original air date and year "1970"; `Names.isRealDate` now treats dates within two
   days of the epoch as unknown (negative epochs, e.g. 1963, remain valid).
+
+### IPTV tuner plugin on the test server (2027-01-01)
+- `iptvtuner` 0.1.3 installed in **embedded** mode: tuners `IPTV Tuner 1/2 on 127.0.0.1:9010/9011`
+  inside the sagetv-test JVM; hand-made IPTV tuner entries and `xmltv_IPTV.*` removed; the docker
+  `sagetv-iptv-encoder` container is stopped (kept for remote-mode tests).
+- Guide importer switched to OpenSageTV Vibe XMLTV 3.6.0 (dev manifest in the encoder repo's
+  `manifest/`); provider `IPTV` id 310 from `iptvtuner.xmltv.properties`.
+- Quirk: resetting a provider's `expanded_until` only works while SageTV is stopped (in-memory
+  EPG state is written back on shutdown).
