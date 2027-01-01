@@ -18,6 +18,24 @@ tasks.withType(JavaCompile) {
 // Sage.jar is not redistributed: copy it from a SageTV server (server/Sage.jar) into lib/,
 // or point -PsageJar=/path/to/Sage.jar at it.
 def sageJar = project.hasProperty('sageJar') ? file(project.sageJar) : file('lib/Sage.jar')
+def sageRelease = 'https://github.com/OpenSageTV/sagetv-linux/releases/download/v9.2.19/sagetv-server_9.2.19_amd64.tar.gz'
+
+// CI / fresh clones: pull Sage.jar out of the OpenSageTV Linux server release when lib/ is empty.
+task fetchSageJar {
+  outputs.file sageJar
+  onlyIf { !sageJar.exists() }
+  doLast {
+    def tgz = new File(temporaryDir, 'sagetv-server.tar.gz')
+    ant.get(src: sageRelease, dest: tgz, verbose: false)
+    sageJar.parentFile.mkdirs()
+    copy {
+      from(tarTree(resources.gzip(tgz))) { include 'Sage.jar' }
+      into sageJar.parentFile
+    }
+    if (!sageJar.exists()) throw new GradleException("Sage.jar not found in $sageRelease")
+  }
+}
+compileJava.dependsOn fetchSageJar
 
 dependencies {
   compileOnly files(sageJar)
@@ -45,8 +63,11 @@ task manifest(dependsOn: pluginZip) {
     def zip = pluginZip.archiveFile.get().asFile
     def md5 = java.security.MessageDigest.getInstance('MD5').digest(zip.bytes).encodeHex().toString()
     def date = new Date().format('yyyy.MM.dd')
+    // librarian.xml is the release manifest (GitHub release asset URL; the OpenSageTV repo snippet).
     def bases = [ 'librarian-dev.xml': 'file:///opt/sagetv/server/SageTVPluginsDev.d/packages/',
-                  'librarian-dev-windows.xml': 'file:///C:/Program%20Files/SageTV/SageTV/SageTVPluginsDev.d/packages/' ]
+                  'librarian-dev-windows.xml': 'file:///C:/Program%20Files/SageTV/SageTV/SageTVPluginsDev.d/packages/',
+                  'librarian.xml': "https://github.com/jusjoken/sagetv-librarian/releases/download/v${project.version}/" ]
+    file("$buildDir/dist/${zip.name}.md5").text = md5 + "  " + zip.name + "\n"
     bases.each { name, base ->
       def out = file("$buildDir/dist/$name")
       out.text = file('manifest/librarian-dev.xml.template').text
