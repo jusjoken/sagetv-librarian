@@ -8,6 +8,7 @@ plugin/target/
 plugin/out/
 *.class
 *.jar
+!plugin/gradle/wrapper/gradle-wrapper.jar
 !plugin/lib/README.md
 
 # Python (fake tuner)
