@@ -39,6 +39,10 @@ public class NamesTest {
     assertFalse(Names.isRealDate(6 * 3600 * 1000L));
     assertTrue(Names.isRealDate(-219776400000L));
     assertTrue(Names.isRealDate(1798740000000L));
+    assertFalse("year 0001 from an XMLTV import", Names.isRealDate(-62135596800000L));
+    assertEquals("", Names.plausibleYear("0001"));
+    assertEquals("", Names.plausibleYear(""));
+    assertEquals("1990", Names.plausibleYear(" 1990 "));
   }
 
   @Test

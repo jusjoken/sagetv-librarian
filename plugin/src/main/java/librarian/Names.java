@@ -91,9 +91,22 @@ final class Names {
     return movieFolderName(title, year) + ext;
   }
 
-  /** False for 0 and for values within two days of the epoch, which guide importers use for "unknown". */
+  private static final long YEAR_1900 = -2208988800000L;
+
+  /**
+   * False for the values guide importers use for "unknown": 0 or within two days of the epoch, and
+   * anything before 1900 (XMLTV imports have produced year 0001).
+   */
   static boolean isRealDate(long millis) {
-    return Math.abs(millis) > 2L * 24 * 3600 * 1000;
+    return Math.abs(millis) > 2L * 24 * 3600 * 1000 && millis > YEAR_1900;
+  }
+
+  /** A four-digit year from 1900 on; anything else (empty, "0001", "1970" placeholders) is "". */
+  static String plausibleYear(String year) {
+    if (year == null) return "";
+    String y = year.trim();
+    if (!y.matches("\\d{4}") || Integer.parseInt(y) < 1900) return "";
+    return y;
   }
 
   /** ".ts", ".mpg", ... including the dot; empty if none. */
