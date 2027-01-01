@@ -32,7 +32,8 @@ final class Engine {
       return t;
     });
     load();
-    for (Map.Entry<Integer, Long> e : queue.entrySet()) schedule(e.getKey(), e.getValue());
+    long earliest = System.currentTimeMillis() + STARTUP_GRACE_MILLIS;
+    for (Map.Entry<Integer, Long> e : queue.entrySet()) schedule(e.getKey(), Math.max(e.getValue(), earliest));
     if (!queue.isEmpty()) Log.info("resumed " + queue.size() + " queued recording(s)");
     if (config.sweepOnStart()) executor.schedule(this::sweep, 2, TimeUnit.MINUTES);
   }
@@ -44,6 +45,12 @@ final class Engine {
 
   /** Grace period for partial recordings, which only ever signal RecordingStopped. */
   static final long PARTIAL_GRACE_MILLIS = 60000L;
+  /** Minimum wait after RecordingCompleted so other plugins' handlers (comskip queues) have run. */
+  static final long COMPLETE_GRACE_MILLIS = 30000L;
+  /** Wait between checks while another tool still works on the recording. */
+  static final long POSTPONE_MILLIS = 60000L;
+  /** Extra wait at startup so SageTV's own startup verification finishes first. */
+  static final long STARTUP_GRACE_MILLIS = 90000L;
 
   /**
    * Called for RecordingCompleted / RecordingStopped. SageTV posts RecordingStopped first, before
@@ -57,8 +64,7 @@ final class Engine {
     if ("RecordingStopped".equals(event) && complete) return;
     int id = Sage.integer("GetMediaFileID", mf);
     if (queue.containsKey(id)) return;
-    long delay = config.delayMinutes() * 60000L;
-    if (!complete) delay = Math.max(delay, PARTIAL_GRACE_MILLIS);
+    long delay = Math.max(config.delayMinutes() * 60000L, complete ? COMPLETE_GRACE_MILLIS : PARTIAL_GRACE_MILLIS);
     long due = System.currentTimeMillis() + delay;
     queue.put(id, due);
     save();
@@ -147,6 +153,18 @@ final class Engine {
     }
     sage.MediaFile mf = (sage.MediaFile) o;
     try {
+      File[] files = mf.getFiles();
+      String wait = files == null ? null : Coexistence.waitReason(mf, files, config.settleSeconds() * 1000L);
+      if (wait != null) {
+        Log.info("postponing " + describe(mf) + ": " + wait);
+        synchronized (this) {
+          long due = System.currentTimeMillis() + POSTPONE_MILLIS;
+          queue.put(id, due);
+          save();
+          schedule(id, due);
+        }
+        return;
+      }
       Plan plan = planner.plan(mf);
       if (config.dryRun()) {
         Log.info("DRY RUN would relocate " + plan);

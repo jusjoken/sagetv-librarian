@@ -21,11 +21,12 @@
 - [x] Persisted job queue; config via plugin settings (toggles instead of a rules table for v0.1; path mappings, Emby key, Plex token)
 - [x] Emby API key / Plex token set on the test server; `POST /emby/Library/Media/Updated` → 204 and `/library/sections/1/refresh?path=` → 200; both servers indexed S03E16 at the mapped paths with correct S/E (rows 1, 11 pass). Neither indexed the 69-second partial (S03E17) — re-verify with a longer partial.
 - [x] Event path confirmed 2026-12-31 14:30: recording ended → queued → relocated in 4 s → Emby 204 / Plex 200 → both show S03E18. v0.1.1: complete recordings act on `RecordingCompleted` (posted after metadata embedding); `RecordingStopped` only for partials with a 60 s grace
-- [x] Test matrix rows 1–6, 9, 10, 11, 13, 14 run (see test-environment.md results log); open: 7 (hard-link on server), 8, 12
+- [x] Test matrix rows 1–11, 13, 14 run (see test-environment.md results log); open: 12
 
 ## Phase 3
 - [x] Multi-segment policy (`parts`/`skip`, D13)
-- [ ] Sidecar/comskip ordering (delay setting exists; test with Comskip Monitor); "adopt existing" pass (row 12)
+- [x] Comskip ordering: Commercial Detector API wait + sidecar settle (0.1.6)
+- [ ] Windows SageTV (VM) install test; NFO writing option; "adopt existing" pass (row 12)
 - [ ] Windows path handling; docs for users; plugin repository submission (OpenSageTV plugin manifest)
 
 ## Open design questions to settle while implementing

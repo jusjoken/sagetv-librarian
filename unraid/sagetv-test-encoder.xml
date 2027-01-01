@@ -14,9 +14,9 @@
   <ExtraParams>--user 99:100</ExtraParams>
   <Config Name="Tuner port 1" Target="9000" Default="9000" Mode="tcp" Description="" Type="Port" Display="always" Required="true" Mask="false">9000</Config>
   <Config Name="Tuner port 2" Target="9001" Default="9001" Mode="tcp" Description="" Type="Port" Display="always" Required="true" Mask="false">9001</Config>
-  <Config Name="Recording directory" Target="/var/tv" Default="[SHARE]/recordings/" Mode="rw" Description="Same container path as sagetv-test uses" Type="Path" Display="always" Required="true" Mask="false">[SHARE]/recordings/</Config>
+  <Config Name="Recording directory" Target="/sagetest/recordings" Default="[SHARE]/recordings/" Mode="rw" Description="Same container path as sagetv-test uses" Type="Path" Display="always" Required="true" Mask="false">[SHARE]/recordings/</Config>
   <Config Name="PORTS" Target="PORTS" Default="9000,9001" Mode="" Description="" Type="Variable" Display="always" Required="true" Mask="false">9000,9001</Config>
-  <Config Name="RECORDING_DIR" Target="RECORDING_DIR" Default="/var/tv" Mode="" Description="" Type="Variable" Display="advanced" Required="true" Mask="false">/var/tv</Config>
+  <Config Name="RECORDING_DIR" Target="RECORDING_DIR" Default="/var/tv" Mode="" Description="" Type="Variable" Display="advanced" Required="true" Mask="false">/sagetest/recordings</Config>
   <Config Name="MAPPINGS" Target="MAPPINGS" Default="" Mode="" Description="semicolon-separated prefix=dir rules" Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
   <Config Name="FAIL_AFTER" Target="FAIL_AFTER" Default="0" Mode="" Description="seconds; 0 = never" Type="Variable" Display="advanced" Required="false" Mask="false">0</Config>
   <Config Name="FAIL_EVERY" Target="FAIL_EVERY" Default="1" Mode="" Description="" Type="Variable" Display="advanced" Required="false" Mask="false">1</Config>

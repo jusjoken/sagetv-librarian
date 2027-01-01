@@ -52,6 +52,31 @@ public class MoverTest {
     }
   }
 
+  @Test
+  public void reusesLeftoverFromInterruptedAttemptAndRefusesForeignFiles() throws Exception {
+    File root = Files.createTempDirectory("librarian-resume").toFile();
+    try {
+      File src = new File(root, "rec/Show-1-0.ts");
+      src.getParentFile().mkdirs();
+      Files.write(src.toPath(), new byte[] { 1, 2, 3, 4, 5 });
+      File dst = new File(root, "lib/Show - S01E01.ts");
+      dst.getParentFile().mkdirs();
+      Files.copy(src.toPath(), dst.toPath());
+      assertTrue(Mover.alreadyPlaced(src, dst));
+      assertEquals(Mover.Method.REUSED, Mover.place(src, dst));
+      Files.write(dst.toPath(), new byte[] { 9 });
+      assertFalse(Mover.alreadyPlaced(src, dst));
+      try {
+        Mover.place(src, dst);
+        fail("must not overwrite a foreign file");
+      } catch (java.io.IOException expected) {
+        // ok
+      }
+    } finally {
+      deleteTree(root);
+    }
+  }
+
   private static void deleteTree(File f) {
     File[] kids = f.listFiles();
     if (kids != null) for (File k : kids) deleteTree(k);

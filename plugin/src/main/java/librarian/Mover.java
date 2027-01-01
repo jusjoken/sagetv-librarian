@@ -18,10 +18,26 @@ final class Mover {
     ".jpg", ".png", ".nfo", ".xml"
   };
 
-  enum Method { HARDLINK, COPY }
+  enum Method { HARDLINK, COPY, REUSED }
 
-  /** Creates destination from source. Returns how. Destination must not exist. */
+  /** True if destination is a leftover from an earlier, interrupted attempt for this source. */
+  static boolean alreadyPlaced(File source, File destination) {
+    if (!destination.isFile()) return false;
+    try {
+      if (Files.isSameFile(source.toPath(), destination.toPath())) return true;
+    } catch (IOException e) {
+      return false;
+    }
+    return destination.length() == source.length() && destination.length() > 0;
+  }
+
+  /** Creates destination from source (or reuses a complete leftover). Returns how. */
   static Method place(File source, File destination) throws IOException {
+    if (alreadyPlaced(source, destination)) {
+      Log.info("reusing file from an earlier attempt: " + destination);
+      return Method.REUSED;
+    }
+    if (destination.exists()) throw new IOException("Destination already exists: " + destination);
     File dir = destination.getParentFile();
     if (!dir.isDirectory() && !dir.mkdirs() && !dir.isDirectory()) {
       throw new IOException("Cannot create " + dir);

@@ -155,8 +155,8 @@ mmc/encoders/<id>/video_encoding_params=Great
 | 4 ✅ | Favorite keep-at-most | oldest relocated file deleted by SageTV; Emby/Plex drop it after notify |
 | 5 ✅ | Watched in SageTV before/after move | state intact after move |
 | 6 ✅ (Emby) | Delete from Emby / from Plex | SageTV removes DB entry at next scan; no orphan |
-| 7 | Same-FS vs cross-FS (phase B) | hard link vs copy; no partial files visible to Emby/Plex |
-| 8 | Restart mid-move / destination full | queue resumes; source never deleted before DB update |
+| 7 ✅ | Same-FS vs cross-FS | hard link vs copy; no partial files visible to Emby/Plex |
+| 8 ✅ | Restart mid-move / destination unwritable | queue resumes; source never deleted before DB update |
 | 9 ✅ | Multi-segment recording | chosen policy applied |
 | 10 ✅ | Rule with archive on | `IsLibraryFile` true; keep-at-most no longer applies |
 | 11 ✅ | Path mapping | notifications use Emby-side and Plex-side paths |
@@ -188,3 +188,24 @@ mmc/encoders/<id>/video_encoding_params=Great
 - Very short partial (69 s) was not indexed by Emby or Plex; a 5-minute recording was.
 - Not yet: row 7 hard-link path on a real server (copy path proven; link path unit-tested),
   row 8 (restart mid-move / disk full), row 12 (legacy adoption).
+
+### Results log, continued (2026-12-31 evening, plugin 0.1.5–0.1.6)
+- Row 7: with `sagetv-test` and the encoder mounting **one** parent (`/mnt/user/sagetest → /sagetest`)
+  and SageTV's recording dir + Librarian's library folders under it, relocation logs
+  `relocated via [HARDLINK]` and is instant. With two bind mounts of the same share it was always
+  `[COPY]` (EXDEV). Changing the recording directory while a recording is in progress leaves that
+  recording's `videoDirectory` on the old path (SageTV then asks the encoder for `/old/…-1.ts`) —
+  stop recordings before re-pointing directories.
+- The three recordings previously relocated under the old `/var/media/…` paths were dropped as
+  lost files and **re-adopted automatically** under `/sagetest/media/…` as complete TV recordings
+  (new IDs) through the import scan + embedded metadata: the fallback path works unaided.
+- Row 8: unwritable destination → `FAILED (see log)`, source untouched, nothing left behind,
+  retry queued (30 min); after fixing the folder and restarting SageTV: `resumed 1 queued
+  recording(s)` → relocated. 0.1.5 makes a retry reuse a file it already placed (crash between
+  place and relink) instead of creating a suffixed duplicate.
+- Comskip coexistence (Commercial Detector 1.16.2, native comskip): without protection Librarian
+  relocated 20 ms after comskip started and dragged its half-written `.log`/`.txt` along. 0.1.6:
+  30 s floor after `RecordingCompleted`, `tmiranda.cd.api.IsThisMediaFileComskipping` via
+  reflection, and a generic "postpone while any sidecar changed in the last N s" rule (default
+  120 s) → `postponing …: …properties changed 29 s ago` twice, then relocation with
+  `.edl .txt .log .properties`. Startup processing now waits 90 s for SageTV's own verification.

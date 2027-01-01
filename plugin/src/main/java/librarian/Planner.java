@@ -87,7 +87,7 @@ final class Planner {
       for (int i = 0; i < files.length; i++) {
         String name = files.length == 1 ? dest.getName() : Names.withSuffix(dest.getName(), " - pt" + (i + 1));
         dests[i] = new File(dest.getParentFile(), name);
-        clash |= dests[i].exists();
+        clash |= dests[i].exists() && !Mover.alreadyPlaced(files[i], dests[i]);
       }
       if (!clash) return new Plan(kind, files, dests, archive);
       if (attempt == 0) {

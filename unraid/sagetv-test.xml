@@ -17,7 +17,7 @@
   <Config Name="SageTV server" Target="42024" Default="42124" Mode="tcp" Description="" Type="Port" Display="always" Required="true" Mask="false">42124</Config>
   <Config Name="Media server" Target="7818" Default="7918" Mode="tcp" Description="" Type="Port" Display="always" Required="true" Mask="false">7918</Config>
   <Config Name="SageTV Appdata Path" Target="/opt/sagetv" Default="[SHARE]/appdata/sagetv-test/" Mode="rw" Description="" Type="Path" Display="always" Required="true" Mask="false">[SHARE]/appdata/sagetv-test/</Config>
-  <Config Name="Recordings" Target="/var/tv" Default="[SHARE]/recordings/" Mode="rw" Description="SageTV recording directory" Type="Path" Display="always" Required="true" Mask="false">[SHARE]/recordings/</Config>
+  <Config Name="Share root" Target="/sagetest" Default="[SHARE]/" Mode="rw" Description="One mount for recordings and media so hard links work" Type="Path" Display="always" Required="true" Mask="false">[SHARE]/</Config>
   <Config Name="Media" Target="/var/media" Default="[SHARE]/media/" Mode="rw" Description="Emby/Plex-layout media library (TV, Movies) = SageTV import dirs" Type="Path" Display="always" Required="true" Mask="false">[SHARE]/media/</Config>
   <Config Name="Legacy media" Target="/var/mediaext" Default="[SHARE]/legacy/" Mode="rw" Description="SageTV-style flat media for adoption tests" Type="Path" Display="always" Required="true" Mask="false">[SHARE]/legacy/</Config>
   <Config Name="SageTV version" Target="VERSION" Default="latest" Mode="" Description="" Type="Variable" Display="always" Required="true" Mask="false">latest</Config>
