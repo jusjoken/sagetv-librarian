@@ -38,21 +38,34 @@ copies both to a server over SSH and installs/upgrades through the sagex API.
    (`POST /emby/Library/Media/Updated`) and Plex (`/library/sections/{id}/refresh?path=`) are
    notified using the path mappings.
 
-## Settings (Plugin Manager → SageTV Librarian)
+## Settings (Plugin Manager → SageTV Librarian → Configure)
 
-| Setting | Default | Notes |
+The settings screen shows only short help; the full meaning of each setting is here.
+
+| Setting | Default | Details |
 |---|---|---|
-| Enabled | on | |
-| Dry run | **on** | Logs the planned move only. Turn off once paths are right. |
-| TV / Movie library folder | – | As seen by SageTV. Must not be recording directories (validated). |
-| Relocate favorites / manual / other | on / off / off | |
-| Archive relocated TV / movies | off / off | Effectively one-way (un-archive → manual recording). |
-| Delay (minutes) | 0 | Let comskip etc. finish first. |
-| Scan recording folders at startup | off | |
-| Emby URL / API key / path mapping | – | `sagePath=embyPath;…` |
-| Plex URL / token / path mapping | – | `sagePath=plexPath;…` |
-| Process now | button | Sweep now (respects dry run). |
-| Last activity | read-only | |
+| Enabled | on | Master switch. Recordings queued while off are processed when re-enabled. |
+| Dry run (log only) | **on** | Logs `DRY RUN would relocate …` and moves nothing. Leave on until the folders, mappings and a first dry-run sweep look right. |
+| TV library folder | – | Root of the Emby/Plex TV library **as SageTV sees it**. Episodes go to `<root>/Show/Season NN/Show - SnnEnn - Episode.ext`; without season/episode numbers to `<root>/Show/Season YYYY/Show - YYYY-MM-DD - Episode.ext`. An existing show folder is reused when its name matches the title (ignoring `(Year)` / `{tvdb-…}`). Must not be a SageTV recording directory (validated; warnings in the log). |
+| Movie library folder | – | Root of the movie library as SageTV sees it. Movies go to `<root>/Title (Year)/Title (Year).ext`. |
+| Relocate favorite recordings | on | Completed favorite recordings are relocated. Favorites with SageTV *automatic conversion* configured are always left to SageTV. |
+| Relocate manual recordings | off | Also manual and timed recordings. |
+| Relocate other recordings | off | Also intelligent recordings and live-TV leftovers. Usually off. |
+| Archive relocated episodes / movies | off / off | Marks relocated files archived (`IsLibraryFile`): never auto-deleted, exempt from keep-at-most. Your favorites' keep-at-most / auto-delete rules otherwise stay in charge of relocated files exactly as before. Turning archive off later does not un-archive files already archived; un-archiving from the SageTV UI turns a recording into a manual recording. |
+| Delay before relocating (minutes) | 0 | Wait after `RecordingCompleted`, e.g. so Comskip Monitor can finish. Sidecars present at that time (`.edl .txt .log .srt .properties .jpg …`) move with the recording. |
+| Split recordings (several files) | `parts` | Recordings SageTV split after a tuner halt or restart. `parts`: relocated as `… - pt1.ext`, `… - pt2.ext` (Plex stacks them into one episode; Emby shows part 1). `skip`: left in the recording folder. |
+| Scan recording folders at startup | off | At startup, queue every completed recording still in a recording directory that matches the rules. Useful once after install, or leave on to catch recordings finished while SageTV was down. |
+| Emby server URL / API key | – | `http://host:8096`; key from Emby → Settings → Advanced → API Keys. Empty URL disables Emby notifications. |
+| Emby path mapping | – | `sagePath=embyPath` pairs separated by `;`, longest prefix wins, e.g. `/var/media/TV=/data/tvshows;/var/media/Movies=/data/movies`. Empty when Emby sees the same paths as SageTV. |
+| Plex server URL / token | – | `http://host:32400`; the server's `X-Plex-Token` (Plex support: *Finding an authentication token*). Empty URL disables Plex notifications. |
+| Plex path mapping | – | Same format, e.g. `/var/media/TV=/tv;/var/media/Movies=/movies`. The plugin looks up the Plex library section containing the mapped folder and refreshes just that folder. |
+| Process now | button | Queue every matching completed recording now (honours dry run). |
+| Last activity | read-only | `HH:mm relocated <file>`, `HH:mm dry run: <file>`, `HH:mm FAILED (see log) <file>` or `HH:mm scan queued N recording(s)`. Details in `sagetv_0.txt`, lines tagged `[Librarian]`. |
 
-All settings live in `Sage.properties` under `librarian/`. Log lines are prefixed `[Librarian]`
-in `sagetv_0.txt`.
+All settings live in `Sage.properties` under `librarian/`.
+
+## What it does when SageTV deletes a relocated recording
+
+Keep-at-most, disk-space management, a user delete in SageTV or a file deleted through Emby/Plex
+all end in SageTV's `MediaFileRemoved`. Librarian then removes leftover sidecars and sends Emby a
+`Deleted` update and Plex a folder refresh, so neither keeps a stale entry.

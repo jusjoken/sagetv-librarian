@@ -125,7 +125,7 @@ final class Engine {
       Log.error("sweep failed", e);
     }
     Log.info("sweep queued " + added + " recording(s)");
-    status("Sweep at " + Log.now() + ": queued " + added);
+    status(new java.text.SimpleDateFormat("HH:mm").format(new java.util.Date()) + " scan queued " + added + " recording(s)");
   }
 
   private void schedule(int id, long due) {
@@ -150,7 +150,7 @@ final class Engine {
       Plan plan = planner.plan(mf);
       if (config.dryRun()) {
         Log.info("DRY RUN would relocate " + plan);
-        status("Dry run " + Log.now() + ": " + plan);
+        status("dry run:", plan.destination());
         dequeue(id);
         return;
       }
@@ -161,7 +161,7 @@ final class Engine {
       dequeue(id);
     } catch (RuntimeException e) {
       Log.error("failed processing " + describe(mf) + "; will retry in 30 min", e);
-      status("Failed " + Log.now() + ": " + describe(mf) + " - " + e.getMessage());
+      status("FAILED (see log)", mf.getFiles() != null && mf.getFiles().length > 0 ? mf.getFiles()[0] : new File("?"));
       synchronized (this) {
         long due = System.currentTimeMillis() + 30 * 60000L;
         queue.put(id, due);
@@ -202,7 +202,7 @@ final class Engine {
     }
     Log.info("relocated via " + how + (sidecars > 0 ? " with " + sidecars + " sidecar(s)" : "") + ": " + plan.destination()
         + (plan.multiSegment() ? " (+" + (plan.sources.length - 1) + " part(s))" : ""));
-    status("Relocated " + Log.now() + ": " + plan.destination());
+    status("relocated", plan.destination());
     for (File d : plan.destinations) notifier.fileAdded(d);
   }
 
@@ -234,6 +234,13 @@ final class Engine {
 
   private void status(String s) {
     config.put(Config.STATUS, s);
+  }
+
+  /** Short status for the settings screen: "HH:mm verb filename". */
+  private void status(String verb, File f) {
+    String name = f.getName();
+    if (name.length() > 48) name = name.substring(0, 45) + "...";
+    config.put(Config.STATUS, new java.text.SimpleDateFormat("HH:mm").format(new java.util.Date()) + " " + verb + " " + name);
   }
 
   static String describe(sage.MediaFile mf) {

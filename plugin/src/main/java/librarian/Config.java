@@ -96,19 +96,22 @@ final class Config {
     }
   }
 
+  /** The STV shows about three lines of help; keep every string within this budget. */
+  static final int MAX_HELP_LENGTH = 120;
+
   static String label(String key) {
     switch (key) {
       case ENABLED: return "Enabled";
-      case DRY_RUN: return "Dry run (log only, move nothing)";
+      case DRY_RUN: return "Dry run (log only)";
       case TV_ROOT: return "TV library folder";
       case MOVIE_ROOT: return "Movie library folder";
       case HANDLE_FAVORITES: return "Relocate favorite recordings";
       case HANDLE_MANUAL: return "Relocate manual recordings";
-      case HANDLE_OTHER: return "Relocate other recordings (intelligent, live TV)";
-      case ARCHIVE_TV: return "Archive relocated TV episodes";
+      case HANDLE_OTHER: return "Relocate other recordings";
+      case ARCHIVE_TV: return "Archive relocated episodes";
       case ARCHIVE_MOVIES: return "Archive relocated movies";
-      case DELAY_MINUTES: return "Delay after recording completes (minutes)";
-      case MULTI_SEGMENT: return "Multi-segment recordings";
+      case DELAY_MINUTES: return "Delay before relocating (minutes)";
+      case MULTI_SEGMENT: return "Split recordings (several files)";
       case SWEEP_ON_START: return "Scan recording folders at startup";
       case EMBY_URL: return "Emby server URL";
       case EMBY_API_KEY: return "Emby API key";
@@ -124,19 +127,26 @@ final class Config {
 
   static String help(String key) {
     switch (key) {
-      case DRY_RUN: return "When on, Librarian only logs what it would do. Turn off once the folders and mappings are right.";
-      case TV_ROOT: return "Root of the Emby/Plex TV library, as seen by SageTV. Episodes go to <root>/Show/Season NN/Show - SnnEnn - Episode.ext. Must not be a SageTV recording directory.";
-      case MOVIE_ROOT: return "Root of the Emby/Plex movie library, as seen by SageTV. Movies go to <root>/Title (Year)/Title (Year).ext.";
-      case HANDLE_OTHER: return "Recordings that are neither favorites nor manual recordings. Usually left off.";
-      case ARCHIVE_TV: case ARCHIVE_MOVIES: return "Marks relocated files as archived: never auto-deleted and exempt from keep-at-most. Note SageTV turns an un-archived recording into a manual recording, so this is effectively one-way.";
-      case MULTI_SEGMENT: return "Recordings SageTV split into several files (tuner halt, restart): 'parts' relocates them as '... - pt1', '... - pt2' (Plex stacks them; Emby shows them as versions of one episode); 'skip' leaves them in the recording folder.";
-      case DELAY_MINUTES: return "Wait this long after a recording completes before relocating it (e.g. to let comskip finish).";
-      case SWEEP_ON_START: return "At startup, queue every completed recording still sitting in a recording directory that matches the rules above.";
-      case EMBY_URL: return "e.g. http://emby:8096 - leave empty to disable Emby notifications.";
-      case EMBY_PATH_MAP: return "SageTV path=Emby path pairs separated by ';', e.g. /var/media/TV=/data/tvshows;/var/media/Movies=/data/movies. Empty if both see the same paths.";
-      case PLEX_URL: return "e.g. http://plex:32400 - leave empty to disable Plex notifications.";
-      case PLEX_PATH_MAP: return "SageTV path=Plex path pairs separated by ';', e.g. /var/media/TV=/tv;/var/media/Movies=/movies.";
-      case PROCESS_NOW: return "Queue all matching completed recordings now (respects dry run).";
+      case ENABLED: return "Turn Librarian on or off. Queued recordings wait while it is off.";
+      case DRY_RUN: return "Only log what would be moved. Turn off once folders and mappings are right.";
+      case TV_ROOT: return "Emby/Plex TV folder as SageTV sees it. Must not be a recording directory.";
+      case MOVIE_ROOT: return "Emby/Plex movie folder as SageTV sees it. Must not be a recording directory.";
+      case HANDLE_FAVORITES: return "Move completed favorite recordings into the TV or movie folder.";
+      case HANDLE_MANUAL: return "Also move manual and timed recordings.";
+      case HANDLE_OTHER: return "Also move intelligent recordings and live TV. Usually off.";
+      case ARCHIVE_TV: return "Archived recordings are never auto-deleted and ignore keep-at-most.";
+      case ARCHIVE_MOVIES: return "Archived recordings are never auto-deleted and ignore keep-at-most.";
+      case DELAY_MINUTES: return "Wait after a recording completes, e.g. for comskip. 0 = right away.";
+      case MULTI_SEGMENT: return "parts: move as '- pt1', '- pt2' (Plex stacks them, Emby shows part 1). skip: leave in place.";
+      case SWEEP_ON_START: return "When SageTV starts, queue matching recordings still in the recording folders.";
+      case EMBY_URL: return "e.g. http://emby:8096. Empty = no Emby notifications.";
+      case EMBY_API_KEY: return "Emby > Settings > Advanced > API Keys.";
+      case EMBY_PATH_MAP: return "SageTV folder=Emby folder, pairs separated by ';'. Empty if both see the same paths.";
+      case PLEX_URL: return "e.g. http://plex:32400. Empty = no Plex notifications.";
+      case PLEX_TOKEN: return "The Plex server's X-Plex-Token.";
+      case PLEX_PATH_MAP: return "SageTV folder=Plex folder, pairs separated by ';'. Empty if both see the same paths.";
+      case PROCESS_NOW: return "Queue every matching completed recording now. Honours dry run.";
+      case STATUS: return "Details are in sagetv_0.txt, lines tagged [Librarian].";
       default: return "";
     }
   }
